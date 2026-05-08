@@ -6,3 +6,15 @@ id = "wbbHxw12KfAH8qrN69F3a"
 uri = "file://artifacts/mobile/assets/images/icon.png"
 type = "image"
 title = "runner app icon"
+
+[[generated]]
+id = "Mei80qayLOuLCTi9w_t8A"
+uri = "file://attached_assets/algeria-algiers.png"
+type = "image"
+title = "Algiers hero image"
+
+[[generated]]
+id = "5wgmuKzCGYK8UIG_Qume6"
+uri = "file://attached_assets/algeria-sahara.png"
+type = "image"
+title = "Sahara desert image"

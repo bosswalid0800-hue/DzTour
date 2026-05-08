@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DzFix - تشخيص إصلاح الهواتف</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body class="dark-mode">
+
+<!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-mobile-alt"></i></div>
+      <span class="logo-text">Dz<span>Fix</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link active" data-page="home"><i class="fas fa-home"></i> الرئيسية</a>
+      <a href="#" class="nav-link" data-page="diagnosis"><i class="fas fa-stethoscope"></i> التشخيص</a>
+      <a href="#" class="nav-link" data-page="location"><i class="fas fa-map-marker-alt"></i> المواقع</a>
+      <a href="#" class="nav-link" data-page="booking"><i class="fas fa-calendar-alt"></i> الحجز</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeBtn" title="تبديل الوضع">
+        <i class="fas fa-sun" id="themeIcon"></i>
+      </button>
+      <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#" class="mob-link" data-page="home"><i class="fas fa-home"></i> الرئيسية</a>
+    <a href="#" class="mob-link" data-page="diagnosis"><i class="fas fa-stethoscope"></i> التشخيص</a>
+    <a href="#" class="mob-link" data-page="location"><i class="fas fa-map-marker-alt"></i> المواقع</a>
+    <a href="#" class="mob-link" data-page="booking"><i class="fas fa-calendar-alt"></i> الحجز</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ PAGE: HOME ═══════════════════════ -->
+<section id="page-home" class="page active">
+  <div class="particles" id="particles"></div>
+
+  <div class="hero">
+    <div class="hero-content">
+      <div class="badge-pill"><i class="fas fa-shield-alt"></i> خدمة موثوقة &bull; الجزائر</div>
+      <h1 class="hero-title">
+        <span class="gradient-text">شخّص</span> عطل<br/>هاتفك بسهولة
+      </h1>
+      <p class="hero-sub">
+        تشخيص دقيق وسريع لجميع أعطال الهواتف الذكية<br/>مع أفضل تقنيي الإصلاح في الجزائر
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary pulse-btn" data-page="diagnosis">
+          <i class="fas fa-stethoscope"></i> ابدأ التشخيص
+        </button>
+        <button class="btn-glass" data-page="location">
+          <i class="fas fa-map-marker-alt"></i> أقرب ورشة
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><span class="hstat-num">+5000</span><span class="hstat-lbl">جهاز تم إصلاحه</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><span class="hstat-num">+200</span><span class="hstat-lbl">تقني محترف</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><span class="hstat-num">48h</span><span class="hstat-lbl">أقصى وقت إصلاح</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-mockup">
+        <div class="phone-outer">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="screen-inner">
+                <div class="screen-logo"><i class="fas fa-tools"></i></div>
+                <div class="screen-brand">DzFix</div>
+                <div class="screen-subtext">جاهز للإصلاح</div>
+                <div class="screen-dots"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-glow"></div>
+        </div>
+        <div class="float-chip chip1"><i class="fab fa-apple"></i> iPhone ✓</div>
+        <div class="float-chip chip2"><i class="fas fa-star"></i> 4.9 ★</div>
+        <div class="float-chip chip3"><i class="fas fa-bolt"></i> سريع</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="brands-bar">
+    <p class="brands-label">نصلح جميع الماركات</p>
+    <div class="brands-row">
+      <div class="brand-chip"><i class="fab fa-apple"></i> Apple</div>
+      <div class="brand-chip"><i class="fas fa-mobile-alt"></i> Samsung</div>
+      <div class="brand-chip"><i class="fas fa-mobile-alt"></i> Xiaomi</div>
+      <div class="brand-chip"><i class="fas fa-mobile-alt"></i> Huawei</div>
+      <div class="brand-chip"><i class="fas fa-mobile-alt"></i> OPPO</div>
+      <div class="brand-chip"><i class="fas fa-mobile-alt"></i> Vivo</div>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <h2 class="section-title">لماذا <span class="gradient-text">DzFix</span>؟</h2>
+    <div class="features-grid">
+      <div class="feat-card glass-card">
+        <div class="feat-icon blue"><i class="fas fa-bolt"></i></div>
+        <h3>إصلاح سريع</h3>
+        <p>أغلب الإصلاحات في نفس اليوم مع ضمان الجودة</p>
+      </div>
+      <div class="feat-card glass-card">
+        <div class="feat-icon purple"><i class="fas fa-shield-alt"></i></div>
+        <h3>ضمان 6 أشهر</h3>
+        <p>نضمن جميع إصلاحاتنا لمدة ستة أشهر كاملة</p>
+      </div>
+      <div class="feat-card glass-card">
+        <div class="feat-icon green"><i class="fas fa-hand-holding-usd"></i></div>
+        <h3>أسعار معقولة</h3>
+        <p>أفضل الأسعار في الجزائر مع شفافية كاملة</p>
+      </div>
+      <div class="feat-card glass-card">
+        <div class="feat-icon orange"><i class="fas fa-certificate"></i></div>
+        <h3>تقنيون معتمدون</h3>
+        <p>فريق مدرب ومعتمد على أعلى مستوى تقني</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PAGE: DIAGNOSIS ═══════════════════════ -->
+<section id="page-diagnosis" class="page">
+  <div class="page-header">
+    <h2 class="page-title"><i class="fas fa-stethoscope"></i> <span class="gradient-text">تشخيص</span> العطل</h2>
+    <p class="page-sub">اختر المشكلة التي يعاني منها هاتفك</p>
+  </div>
+  <div class="diag-grid" id="diagGrid"></div>
+
+  <!-- Problem Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="prob-modal glass-card" id="probModal">
+      <button class="modal-close-btn" id="modalClose"><i class="fas fa-times"></i></button>
+      <div class="modal-icon-ring" id="modalIconRing">
+        <i id="modalIcon" class="fas fa-tools"></i>
+      </div>
+      <h3 id="modalTitle" class="modal-title">—</h3>
+      <div class="modal-stats-row">
+        <div class="mstat-box">
+          <div class="mstat-icon"><i class="fas fa-coins"></i></div>
+          <div class="mstat-lbl">السعر التقديري</div>
+          <div class="mstat-val" id="mPrice">—</div>
+        </div>
+        <div class="mstat-box">
+          <div class="mstat-icon"><i class="fas fa-clock"></i></div>
+          <div class="mstat-lbl">وقت الإصلاح</div>
+          <div class="mstat-val" id="mTime">—</div>
+        </div>
+        <div class="mstat-box">
+          <div class="mstat-icon"><i class="fas fa-tachometer-alt"></i></div>
+          <div class="mstat-lbl">مستوى الصعوبة</div>
+          <div class="mstat-val" id="mDiff">—</div>
+        </div>
+      </div>
+      <p class="modal-desc-text" id="mDesc">—</p>
+      <button class="btn-primary full-w" id="bookFromModal">
+        <i class="fas fa-calendar-check"></i> احجز موعداً الآن
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PAGE: LOCATION ═══════════════════════ -->
+<section id="page-location" class="page">
+  <div class="page-header">
+    <h2 class="page-title"><i class="fas fa-map-marker-alt"></i> <span class="gradient-text">أقرب</span> ورشة إصلاح</h2>
+    <p class="page-sub">ابحث عن أقرب مركز DzFix في مدينتك</p>
+  </div>
+  <div class="loc-wrap">
+    <div class="loc-search glass-card">
+      <div class="search-row">
+        <i class="fas fa-search"></i>
+        <input type="text" id="citySearch" placeholder="ابحث عن مدينتك..." />
+      </div>
+    </div>
+    <div class="map-card glass-card">
+      <div class="map-visual">
+        <div class="map-bg">
+          <div class="map-grid-lines"></div>
+          <div class="map-pin" style="top:30%;left:47%" data-city="الجزائر العاصمة"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+          <div class="map-pin" style="top:38%;left:20%" data-city="وهران"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+          <div class="map-pin" style="top:22%;left:67%" data-city="قسنطينة"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+          <div class="map-pin" style="top:14%;left:77%" data-city="عنابة"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+          <div class="map-pin" style="top:27%;left:59%" data-city="بجاية"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+          <div class="map-pin" style="top:24%;left:62%" data-city="سطيف"><div class="pin-pulse"></div><i class="fas fa-map-marker-alt"></i></div>
+        </div>
+        <div class="map-footer-label">🇩🇿 انقر على الدبابيس لعرض الورشة</div>
+      </div>
+    </div>
+    <div class="shops-grid" id="shopsGrid"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PAGE: BOOKING ═══════════════════════ -->
+<section id="page-booking" class="page">
+  <div class="page-header">
+    <h2 class="page-title"><i class="fas fa-calendar-check"></i> <span class="gradient-text">حجز</span> موعد</h2>
+    <p class="page-sub">احجز موعدك مع أفضل تقني في منطقتك</p>
+  </div>
+  <div class="booking-wrap">
+    <div class="booking-form-card glass-card">
+      <!-- Steps indicator -->
+      <div class="steps-bar">
+        <div class="step-item active" id="sI1"><div class="step-num">1</div><div class="step-lbl">المعلومات</div></div>
+        <div class="step-line-bar"></div>
+        <div class="step-item" id="sI2"><div class="step-num">2</div><div class="step-lbl">الموعد</div></div>
+        <div class="step-line-bar"></div>
+        <div class="step-item" id="sI3"><div class="step-num">3</div><div class="step-lbl">التأكيد</div></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="form-step" id="fStep1">
+        <h3 class="step-heading"><i class="fas fa-user-circle"></i> بياناتك الشخصية</h3>
+        <div class="fg">
+          <label><i class="fas fa-user"></i> الاسم الكامل</label>
+          <input type="text" id="clientName" placeholder="أدخل اسمك الكامل" />
+        </div>
+        <div class="fg">
+          <label><i class="fas fa-phone"></i> رقم الهاتف</label>
+          <input type="tel" id="clientPhone" placeholder="06XXXXXXXX" />
+        </div>
+        <div class="fg">
+          <label><i class="fas fa-mobile-alt"></i> نوع الهاتف</label>
+          <select id="phoneType">
+            <option value="">— اختر نوع الهاتف —</option>
+            <option>iPhone 15 / 15 Pro</option><option>iPhone 14 / 14 Plus</option>
+            <option>iPhone 13 / 13 Pro</option><option>Samsung Galaxy S24</option>
+            <option>Samsung Galaxy A Series</option><option>Xiaomi / Redmi</option>
+            <option>Huawei</option><option>OPPO / Vivo</option><option>أخرى</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label><i class="fas fa-wrench"></i> نوع العطل</label>
+          <select id="issueType">
+            <option value="">— اختر نوع العطل —</option>
+            <option>شاشة مكسورة</option><option>مشكلة البطارية</option>
+            <option>مشكلة الشحن</option><option>مشكلة الكاميرا</option>
+            <option>الهاتف لا يشتغل</option><option>مشكلة الصوت</option>
+            <option>مشكلة الفلاش</option><option>تغيير الزجاج</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="toStep2">التالي <i class="fas fa-arrow-left"></i></button>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="form-step hidden" id="fStep2">
+        <h3 class="step-heading"><i class="fas fa-calendar-alt"></i> اختر الموعد</h3>
+        <div class="fg">
+          <label><i class="fas fa-calendar"></i> التاريخ</label>
+          <input type="date" id="bookDate" />
+        </div>
+        <div class="fg">
+          <label><i class="fas fa-clock"></i> الوقت المتاح</label>
+          <div class="time-grid" id="timeGrid">
+            <button class="tslot">09:00</button><button class="tslot">10:00</button>
+            <button class="tslot">11:00</button><button class="tslot">12:00</button>
+            <button class="tslot">14:00</button><button class="tslot">15:00</button>
+            <button class="tslot">16:00</button><button class="tslot">17:00</button>
+          </div>
+        </div>
+        <div class="fg">
+          <label><i class="fas fa-map-marker-alt"></i> الورشة</label>
+          <select id="shopSelect">
+            <option value="">— اختر الورشة —</option>
+            <option>DzFix الجزائر — حيدرة</option><option>DzFix الجزائر — باب الوادي</option>
+            <option>DzFix وهران — المدينة الجديدة</option><option>DzFix قسنطينة — الزيادية</option>
+            <option>DzFix عنابة — وسط المدينة</option><option>DzFix بجاية — أرقن</option>
+          </select>
+        </div>
+        <div class="step-btns">
+          <button class="btn-glass" id="backToStep1"><i class="fas fa-arrow-right"></i> رجوع</button>
+          <button class="btn-primary" id="toStep3">التالي <i class="fas fa-arrow-left"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="form-step hidden" id="fStep3">
+        <h3 class="step-heading"><i class="fas fa-check-double"></i> تأكيد الحجز</h3>
+        <div class="summary-box glass-card" id="summaryBox"></div>
+        <div class="step-btns">
+          <button class="btn-glass" id="backToStep2"><i class="fas fa-arrow-right"></i> رجوع</button>
+          <button class="btn-primary confirm-big" id="confirmBooking">
+            <i class="fas fa-check-circle"></i> تأكيد الحجز
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="booking-sidebar">
+      <div class="side-card glass-card">
+        <div class="side-icon blue"><i class="fas fa-clock"></i></div>
+        <h4>ساعات العمل</h4>
+        <p>السبت – الخميس<br/><strong>09:00 – 18:00</strong></p>
+      </div>
+      <div class="side-card glass-card">
+        <div class="side-icon green"><i class="fas fa-phone-alt"></i></div>
+        <h4>اتصل بنا</h4>
+        <p><strong>0550 00 00 00</strong><br/>خط مباشر دائماً</p>
+        <a class="call-btn" href="tel:055000000"><i class="fas fa-phone"></i> اتصل الآن</a>
+      </div>
+      <div class="side-card glass-card">
+        <div class="side-icon wa"><i class="fab fa-whatsapp"></i></div>
+        <h4>واتساب</h4>
+        <p>أرسل صورة العطل<br/><strong>0660 00 00 00</strong></p>
+        <a class="wa-btn" href="https://wa.me/213660000000" target="_blank"><i class="fab fa-whatsapp"></i> واتساب</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ SUCCESS OVERLAY ═══════════════════════ -->
+<div class="success-overlay hidden" id="successOverlay">
+  <div class="success-box glass-card">
+    <div class="success-anim-wrap">
+      <div class="success-ring r1"></div>
+      <div class="success-ring r2"></div>
+      <div class="success-ring r3"></div>
+      <div class="success-check"><i class="fas fa-check"></i></div>
+    </div>
+    <h2>تم الحجز بنجاح! 🎉</h2>
+    <p id="successMsg">سيتصل بك فريقنا قريباً لتأكيد موعدك</p>
+    <div class="success-ref-box">رقم الحجز: <strong id="bookRef">—</strong></div>
+    <button class="btn-primary" id="successClose"><i class="fas fa-home"></i> العودة للرئيسية</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TOAST ═══════════════════════ -->
+<div class="toast-notif" id="toast"><i class="fas fa-info-circle"></i> <span id="toastMsg"></span></div>
+
+<script src="script.js"></script>
+</body>
+</html>

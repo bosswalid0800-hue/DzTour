@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "wbbHxw12KfAH8qrN69F3a"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "runner app icon"

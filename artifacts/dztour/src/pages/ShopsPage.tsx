@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import { MapPin, Star, Clock, ShoppingBag } from "lucide-react";
 
 const SHOPS = [
   {
@@ -71,6 +73,7 @@ const SHOPS = [
 const CATEGORIES = ["All", "Handicrafts", "Textiles", "Jewelry", "Food & Spices", "Art & Gallery", "Fashion", "Music", "Woodwork", "Books & Culture"];
 
 export default function ShopsPage() {
+  const { t } = useTranslation();
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState<"rating" | "name">("rating");
 
@@ -81,30 +84,32 @@ export default function ShopsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-16">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-pink-500 via-rose-500 to-orange-500 text-white py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
+      <div className="bg-gradient-to-br from-pink-500 via-rose-600 to-orange-500 text-white py-16 px-4 relative overflow-hidden">
+        <div className="absolute top-4 end-8 opacity-10">
+          <ShoppingBag className="w-40 h-40" />
+        </div>
+        <div className="max-w-4xl mx-auto text-center relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <span className="inline-flex items-center gap-2 text-xs font-bold bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full mb-5 tracking-widest uppercase border border-white/30">
-              🛍️ Shopping & Artisans
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-black mb-4 leading-tight">Local Shops & Artisans</h1>
-            <p className="text-lg text-white/80 max-w-2xl mx-auto">
-              Discover authentic Algerian craftsmanship — from Berber pottery to Tuareg jewelry, Tlemcen silk to Saharan spices.
-            </p>
+            <div className="inline-flex items-center gap-2 text-xs font-black bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full mb-5 tracking-widest uppercase border border-white/30">
+              <ShoppingBag className="w-3.5 h-3.5" />
+              {t("shops.badge")}
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-black mb-4 leading-tight">{t("shops.title")}</h1>
+            <p className="text-lg text-white/80 max-w-2xl mx-auto">{t("shops.subtitle")}</p>
             <div className="flex items-center justify-center gap-6 mt-8 text-sm">
               <div className="text-center">
-                <div className="text-2xl font-black">{SHOPS.length}+</div>
-                <div className="text-white/70">Local Shops</div>
+                <div className="text-3xl font-black">{SHOPS.length}+</div>
+                <div className="text-white/70">{t("shops.count")}</div>
               </div>
               <div className="w-px h-8 bg-white/20" />
               <div className="text-center">
-                <div className="text-2xl font-black">6</div>
-                <div className="text-white/70">Cities</div>
+                <div className="text-3xl font-black">6</div>
+                <div className="text-white/70">{t("activities.cities")}</div>
               </div>
               <div className="w-px h-8 bg-white/20" />
               <div className="text-center">
-                <div className="text-2xl font-black">9</div>
-                <div className="text-white/70">Categories</div>
+                <div className="text-3xl font-black">{CATEGORIES.length - 1}</div>
+                <div className="text-white/70">{t("shops.categories")}</div>
               </div>
             </div>
           </motion.div>
@@ -121,91 +126,94 @@ export default function ShopsPage() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                   activeCategory === cat
-                    ? "bg-rose-500 text-white shadow-md shadow-rose-200 dark:shadow-rose-900/30"
-                    : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-rose-300 hover:text-rose-600"
+                    ? "bg-pink-600 text-white shadow-md shadow-pink-200 dark:shadow-pink-900/30"
+                    : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-pink-300 hover:text-pink-600"
                 }`}
               >
-                {cat}
+                {cat === "All" ? t("shops.all") : cat}
               </button>
             ))}
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "rating" | "name")}
-            className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-400"
           >
-            <option value="rating">Sort: Top Rated</option>
-            <option value="name">Sort: A to Z</option>
+            <option value="rating">{t("shops.sortRating")}</option>
+            <option value="name">{t("shops.sortName")}</option>
           </select>
         </div>
 
-        <p className="text-sm text-gray-500 mb-6">{filtered.length} shops found</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{filtered.length} {t("shops.found")}</p>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((shop, i) => (
-            <motion.div
-              key={shop.name}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group"
-            >
-              <div className={`relative h-40 bg-gradient-to-br ${shop.color} flex items-center justify-center`}>
-                <span className="text-6xl group-hover:scale-110 transition-transform duration-300 drop-shadow-lg">{shop.icon}</span>
-                <div className="absolute top-3 start-3">
-                  <span className="text-xs font-bold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full border border-white/30">{shop.category}</span>
+        {filtered.length === 0 ? (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-20 h-20 bg-pink-100 dark:bg-pink-900/30 rounded-full flex items-center justify-center mb-4">
+              <ShoppingBag className="w-10 h-10 text-pink-400" />
+            </div>
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">{t("categoryPage.noPlaces")}</h3>
+            <button onClick={() => setActiveCategory("All")} className="mt-4 px-6 py-2.5 bg-pink-600 text-white rounded-xl font-semibold">
+              {t("categoryPage.clearFilters")}
+            </button>
+          </motion.div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filtered.map((shop, i) => (
+              <motion.div
+                key={shop.name}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group"
+              >
+                <div className={`relative h-44 bg-gradient-to-br ${shop.color} flex items-center justify-center overflow-hidden`}>
+                  <span className="text-7xl group-hover:scale-110 transition-transform duration-300 drop-shadow-lg">{shop.icon}</span>
+                  <div className="absolute top-3 start-3">
+                    <span className="text-xs font-black bg-white/95 text-gray-800 px-2.5 py-1 rounded-full shadow">{shop.category}</span>
+                  </div>
+                  <div className="absolute top-3 end-3 flex items-center gap-1 bg-black/25 backdrop-blur-sm rounded-full px-2 py-1">
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                    <span className="text-xs font-black text-white">{shop.rating}</span>
+                  </div>
                 </div>
-                <div className="absolute bottom-3 end-3 flex items-center gap-1 bg-black/30 backdrop-blur-sm rounded-full px-2.5 py-1">
-                  <svg className="w-3 h-3 fill-amber-400" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" /></svg>
-                  <span className="text-xs font-bold text-white">{shop.rating} ({shop.reviews})</span>
+                <div className="p-5">
+                  <h3 className="font-black text-gray-900 dark:text-white text-base mb-1 leading-tight group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors line-clamp-1">{shop.name}</h3>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{shop.city}</span>
+                    <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{shop.open}</span>
+                    <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400 text-amber-400" />{shop.reviews} {t("place.reviews")}</span>
+                  </div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 mb-4">{shop.desc}</p>
+                  <div className="flex gap-2">
+                    <Link href="/map" className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-bold text-center transition-all">
+                      {t("shops.viewMap")}
+                    </Link>
+                    <Link href="/register" className="flex-1 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold text-center transition-all shadow-sm shadow-pink-200 dark:shadow-pink-900/30">
+                      {t("shops.visitShop")}
+                    </Link>
+                  </div>
                 </div>
-              </div>
-              <div className="p-5">
-                <h3 className="font-black text-gray-900 dark:text-white text-base mb-1 group-hover:text-rose-600 transition-colors line-clamp-1">{shop.name}</h3>
-                <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
-                  <span>📍 {shop.city}</span>
-                  <span>🕐 {shop.open}</span>
-                </div>
-                <div className="flex flex-wrap gap-1 mb-3">
-                  {shop.tags.map((tag) => (
-                    <span key={tag} className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-2 py-0.5 rounded-full">{tag}</span>
-                  ))}
-                </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 mb-4">{shop.desc}</p>
-                <div className="flex gap-2">
-                  <Link href="/map" className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-rose-50 dark:hover:bg-rose-900/20 text-gray-700 dark:text-gray-300 hover:text-rose-600 rounded-xl text-sm font-semibold text-center transition-all">
-                    📍 View on Map
-                  </Link>
-                  <Link href="/register" className="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-sm font-bold text-center transition-all active:scale-95">
-                    Visit Shop
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
 
-        {/* List your shop CTA */}
-        <div className="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 border border-rose-100 dark:border-rose-800 rounded-3xl p-8">
-            <div className="text-3xl mb-3">🛍️</div>
-            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">Own a Shop?</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
-              List your Algerian shop or artisan workshop on DzTour and reach thousands of tourists looking for authentic local products.
-            </p>
-            <Link href="/join" className="inline-flex items-center gap-2 px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold text-sm transition-all active:scale-95">
-              🚀 List Your Shop
+        {/* CTAs */}
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-900/20 dark:to-rose-900/20 border border-pink-100 dark:border-pink-800 rounded-3xl p-8 text-center">
+            <div className="text-4xl mb-4">🏪</div>
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">{t("shops.ctaOwnTitle")}</h3>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">{t("shops.ctaOwnDesc")}</p>
+            <Link href="/join" className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-bold transition-all active:scale-95">
+              {t("shops.listShop")}
             </Link>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-100 dark:border-amber-800 rounded-3xl p-8">
-            <div className="text-3xl mb-3">🎁</div>
-            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">Looking for Gifts?</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
-              Find the perfect authentic Algerian souvenir — handmade crafts, traditional textiles, jewelry, and spices for your loved ones.
-            </p>
-            <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-sm transition-all active:scale-95">
-              🔍 Search Products
+          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-100 dark:border-amber-800 rounded-3xl p-8 text-center">
+            <div className="text-4xl mb-4">🎁</div>
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">{t("shops.ctaGiftTitle")}</h3>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">{t("shops.ctaGiftDesc")}</p>
+            <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition-all active:scale-95">
+              {t("shops.searchProducts")}
             </Link>
           </div>
         </div>

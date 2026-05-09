@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { Mail, Phone, MapPin } from "lucide-react";
 
 const SOCIAL_LINKS = [
   { icon: "𝕏", label: "Twitter", href: "#" },
@@ -17,15 +18,15 @@ export default function Footer() {
       <div className="bg-gradient-to-r from-amber-500 to-orange-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="text-white font-black text-xl mb-1">Ready to Discover Algeria?</h3>
-            <p className="text-white/80 text-sm">Join thousands of travelers exploring Algeria with DzTour.</p>
+            <h3 className="text-white font-black text-xl mb-1">{t("footer.discover")}</h3>
+            <p className="text-white/80 text-sm">{t("footer.discoverSub")}</p>
           </div>
           <div className="flex gap-3">
             <Link href="/register" className="px-5 py-2.5 bg-white text-amber-600 rounded-xl font-bold text-sm hover:bg-gray-50 transition-all active:scale-95 shadow-md">
-              Create Free Account
+              {t("footer.createAccount")}
             </Link>
             <Link href="/join" className="px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl font-bold text-sm border border-white/30 transition-all active:scale-95">
-              Partner with Us
+              {t("footer.partnerWith")}
             </Link>
           </div>
         </div>
@@ -64,25 +65,24 @@ export default function Footer() {
 
           {/* Explore */}
           <div>
-            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">Explore</h4>
+            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">{t("footer.explore")}</h4>
             <div className="flex flex-col gap-3">
               {[
-                { href: "/attractions", icon: "🏛️", label: "Attractions" },
-                { href: "/hotels", icon: "🏨", label: "Hotels & Airbnb" },
-                { href: "/restaurants", icon: "🍽️", label: "Restaurants" },
-                { href: "/guides", icon: "🧭", label: "Tourist Guides" },
-                { href: "/transport", icon: "🚗", label: "Transport" },
-                { href: "/activities", icon: "🎯", label: "Activities & Events" },
-                { href: "/shops", icon: "🛍️", label: "Local Shops" },
-                { href: "/map", icon: "🗺️", label: "GPS Map" },
+                { href: "/attractions", labelKey: "categories.attraction" },
+                { href: "/hotels", labelKey: "categories.hotel" },
+                { href: "/restaurants", labelKey: "categories.restaurant" },
+                { href: "/guides", labelKey: "categories.guide" },
+                { href: "/transport", labelKey: "categories.transport" },
+                { href: "/activities", labelKey: "categories.activity" },
+                { href: "/shops", labelKey: "categories.shop" },
+                { href: "/map", labelKey: "nav.map" },
               ].map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-2 text-sm text-gray-500 hover:text-amber-400 transition-colors group"
+                  className="text-sm text-gray-500 hover:text-amber-400 transition-colors"
                 >
-                  <span className="text-base group-hover:scale-110 transition-transform">{link.icon}</span>
-                  {link.label}
+                  {t(link.labelKey)}
                 </Link>
               ))}
             </div>
@@ -90,7 +90,7 @@ export default function Footer() {
 
           {/* Destinations */}
           <div>
-            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">Top Destinations</h4>
+            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">{t("footer.destinations")}</h4>
             <div className="flex flex-col gap-3">
               {[
                 { name: "Algiers", ar: "الجزائر" },
@@ -113,32 +113,32 @@ export default function Footer() {
 
           {/* Company & Contact */}
           <div>
-            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">Company</h4>
+            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">{t("footer.company")}</h4>
             <div className="flex flex-col gap-3 mb-8">
               {[
-                { href: "/join", label: "Become a Partner" },
-                { href: "/admin", label: "Admin Dashboard" },
-                { href: "/partner", label: "Partner Dashboard" },
-                { href: "/search", label: "Search Places" },
-                { href: "/favorites", label: "My Favorites" },
-                { href: "/bookings", label: "My Bookings" },
+                { href: "/join", labelKey: "nav.becomePartner" },
+                { href: "/admin", labelKey: "nav.adminDashboard" },
+                { href: "/partner", labelKey: "nav.partnerDashboard" },
+                { href: "/search", labelKey: "nav.search" },
+                { href: "/favorites", labelKey: "nav.favorites" },
+                { href: "/bookings", labelKey: "nav.myBookings" },
               ].map((link) => (
                 <Link key={link.href} href={link.href} className="text-sm text-gray-500 hover:text-amber-400 transition-colors">
-                  {link.label}
+                  {t(link.labelKey)}
                 </Link>
               ))}
             </div>
 
-            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-4">Contact</h4>
+            <h4 className="text-xs font-black text-white uppercase tracking-widest mb-4">{t("footer.contact")}</h4>
             <div className="flex flex-col gap-2.5 text-sm text-gray-500">
               <a href="mailto:hello@dztour.dz" className="flex items-center gap-2 hover:text-amber-400 transition-colors">
-                <span>📧</span> hello@dztour.dz
+                <Mail className="w-4 h-4 shrink-0" /> hello@dztour.dz
               </a>
               <a href="tel:+21321000000" className="flex items-center gap-2 hover:text-amber-400 transition-colors">
-                <span>📞</span> +213 21 000 000
+                <Phone className="w-4 h-4 shrink-0" /> +213 21 000 000
               </a>
               <span className="flex items-center gap-2">
-                <span>📍</span> Algiers, Algeria 🇩🇿
+                <MapPin className="w-4 h-4 shrink-0" /> Algiers, Algeria 🇩🇿
               </span>
             </div>
           </div>
@@ -150,14 +150,14 @@ export default function Footer() {
             © {new Date().getFullYear()} DzTour Guide. {t("footer.rights")}.
           </p>
           <div className="flex items-center gap-4 text-xs text-gray-600">
-            <a href="#" className="hover:text-gray-400 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-gray-400 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-gray-400 transition-colors">Cookie Policy</a>
+            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.privacy")}</a>
+            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.terms")}</a>
+            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.cookies")}</a>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-gray-600">
-            <span>Made with</span>
+            <span>{t("footer.madeWith")}</span>
             <span className="text-red-500 text-sm">♥</span>
-            <span>for Algeria 🇩🇿</span>
+            <span>{t("footer.forAlgeria")} 🇩🇿</span>
           </div>
         </div>
       </div>

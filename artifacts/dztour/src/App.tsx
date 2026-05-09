@@ -16,11 +16,14 @@ import PlaceDetail from "@/pages/PlaceDetail";
 import Bookings from "@/pages/Bookings";
 import AdminDashboard from "@/pages/AdminDashboard";
 import PartnerDashboard from "@/pages/PartnerDashboard";
+import ActivitiesPage from "@/pages/ActivitiesPage";
+import ShopsPage from "@/pages/ShopsPage";
+import JoinPartner from "@/pages/JoinPartner";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
-const NO_LAYOUT_PATHS = ["/login", "/register", "/map"];
+const NO_FOOTER_PATHS = ["/map"];
 
 function AppRouter() {
   return (
@@ -45,6 +48,9 @@ function AppRouter() {
       <Route path="/guides">
         {() => <CategoryPage category="guide" />}
       </Route>
+      <Route path="/activities" component={ActivitiesPage} />
+      <Route path="/shops" component={ShopsPage} />
+      <Route path="/join" component={JoinPartner} />
       <Route path="/favorites" component={Favorites} />
       <Route path="/bookings" component={Bookings} />
       <Route path="/admin" component={AdminDashboard} />
@@ -62,7 +68,14 @@ function Layout() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar />
       <main className="flex-1">
-        <Suspense fallback={<div className="flex items-center justify-center h-screen"><div className="animate-spin w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full" /></div>}>
+        <Suspense fallback={
+          <div className="flex items-center justify-center h-screen">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-gray-400 font-medium">Loading DzTour...</p>
+            </div>
+          </div>
+        }>
           <AppRouter />
         </Suspense>
       </main>

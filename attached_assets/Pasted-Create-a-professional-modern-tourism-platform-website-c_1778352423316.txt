@@ -1,0 +1,106 @@
+Create a professional modern tourism platform website called “Dz Tour” for Algeria.
+
+The website must be fully responsive for mobile and desktop with a premium UI/UX design.
+
+Main idea:
+Dz Tour is an all-in-one Algerian tourism and services platform that helps tourists discover places, hotels, restaurants, transport, activities, shops, and local services across Algeria.
+
+Use:
+- HTML
+- CSS
+- JavaScript
+- Tailwind CSS
+- Firebase or Supabase ready structure
+
+Languages supported:
+- Arabic
+- French
+- English
+
+Main pages:
+1. Home page
+2. Tourist destinations page
+3. Hotels page
+4. Restaurants page
+5. Transport page
+6. Local shops page
+7. Activities and events page
+8. Partner registration page
+9. Login / Signup page
+10. Admin dashboard
+
+Home page sections:
+- Hero section with beautiful Algeria tourism background
+- Search bar
+- Featured destinations
+- Top hotels
+- Popular restaurants
+- Transport services
+- Tourist activities
+- Testimonials
+- Footer
+
+Features:
+- Dark mode
+- Multi-language switcher
+- Responsive navigation menu
+- Interactive cards with hover effects
+- Image gallery
+- Booking buttons
+- Ratings and reviews
+- Map section
+- Smooth animations
+- Professional icons
+- Modern gradients
+- Loading animation
+
+Partner system:
+Allow any business owner to register:
+- Hotels
+- Restaurants
+- Cafes
+- Shops
+- Car rentals
+- Taxi services
+- Tour guides
+- Tourism agencies
+- Local activities
+
+Partner dashboard features:
+- Add services
+- Upload images
+- Edit profile
+- Manage bookings
+- Subscription plans
+- Notifications
+
+Admin dashboard:
+- Manage users
+- Manage partners
+- Approve listings
+- Analytics
+- Revenue statistics
+- Reports system
+
+Special focus:
+Include Algerian tourism places like:
+- Tipaza
+- Algiers
+- Oran
+- Constantine
+- Ghardaia
+- Tlemcen
+- Bejaia
+- Sahara desert
+
+Design style:
+Modern, luxurious, tourism startup style similar to Airbnb and Booking.com.
+
+Generate:
+- Complete folder structure
+- Professional homepage
+- Separate CSS and JS files
+- Clean organized code
+- Ready for future mobile app conversion
+
+Add attractive sample data and tourism images placeholders.

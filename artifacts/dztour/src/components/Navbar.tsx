@@ -10,6 +10,17 @@ const LANGUAGES = [
   { code: "ar", label: "عر", flag: "🇩🇿" },
 ];
 
+const EXPLORE_LINKS = [
+  { href: "/attractions", icon: "🏛️", label: "Attractions", desc: "Historic sites & landmarks" },
+  { href: "/hotels", icon: "🏨", label: "Hotels", desc: "Top-rated accommodations" },
+  { href: "/restaurants", icon: "🍽️", label: "Restaurants", desc: "Authentic Algerian cuisine" },
+  { href: "/guides", icon: "🧭", label: "Guides", desc: "Licensed tourist guides" },
+  { href: "/transport", icon: "🚗", label: "Transport", desc: "Car rentals & taxis" },
+  { href: "/activities", icon: "🎯", label: "Activities", desc: "Tours & experiences" },
+  { href: "/shops", icon: "🛍️", label: "Shops", desc: "Local artisans & crafts" },
+  { href: "/map", icon: "🗺️", label: "GPS Map", desc: "Interactive map view" },
+];
+
 export default function Navbar() {
   const { t } = useTranslation();
   const { darkMode, toggleDarkMode, language, setLanguage, user, logout, favorites } = useApp();
@@ -17,83 +28,126 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-
-  const links = [
-    { href: "/", label: t("nav.home") },
-    { href: "/attractions", label: t("nav.attractions") },
-    { href: "/restaurants", label: t("nav.restaurants") },
-    { href: "/hotels", label: t("nav.hotels") },
-    { href: "/map", label: t("nav.map") },
-  ];
+  const [exploreOpen, setExploreOpen] = useState(false);
 
   const isActive = (href: string) => href === "/" ? location === "/" : location.startsWith(href);
+  const closeAll = () => { setMenuOpen(false); setLangOpen(false); setUserOpen(false); setExploreOpen(false); };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-amber-100 dark:border-gray-800 shadow-sm">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
+
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md">
+          <Link href="/" onClick={closeAll} className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md shadow-amber-200 dark:shadow-amber-900/30">
               <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5">
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
               </svg>
             </div>
-            <span className="font-bold text-lg text-gray-900 dark:text-white tracking-tight">
-              Dz<span className="text-amber-500">Tour</span>
-            </span>
+            <div>
+              <span className="font-black text-lg text-gray-900 dark:text-white tracking-tight leading-none">
+                Dz<span className="text-amber-500">Tour</span>
+              </span>
+              <p className="text-[9px] text-gray-400 dark:text-gray-500 leading-none font-medium hidden sm:block">Algeria Tourism</p>
+            </div>
           </Link>
 
-          {/* Desktop Links */}
+          {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-0.5">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  isActive(link.href)
-                    ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
-                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
-                }`}
+            <Link
+              href="/"
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+            >
+              {t("nav.home")}
+            </Link>
+
+            {/* Explore Mega Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => { setExploreOpen(!exploreOpen); setLangOpen(false); setUserOpen(false); }}
+                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${exploreOpen ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
               >
-                {link.label}
-              </Link>
-            ))}
+                Explore
+                <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${exploreOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <AnimatePresence>
+                {exploreOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-2 start-0 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-3 w-80 z-50"
+                  >
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2 mb-2">Discover Algeria</p>
+                    <div className="grid grid-cols-2 gap-1">
+                      {EXPLORE_LINKS.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={closeAll}
+                          className={`flex items-start gap-2.5 px-3 py-2.5 rounded-xl transition-all group ${isActive(link.href) ? "bg-amber-50 dark:bg-amber-900/30" : "hover:bg-gray-50 dark:hover:bg-gray-700"}`}
+                        >
+                          <span className="text-xl mt-0.5 group-hover:scale-110 transition-transform">{link.icon}</span>
+                          <div>
+                            <p className={`text-xs font-bold ${isActive(link.href) ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400"} transition-colors`}>{link.label}</p>
+                            <p className="text-[10px] text-gray-400 leading-tight">{link.desc}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 px-2">
+                      <Link href="/join" onClick={closeAll} className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700">
+                        🏢 Become a Partner →
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <Link href="/search" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/search") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+              Search
+            </Link>
+            <Link href="/map" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/map") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+              Map
+            </Link>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-1.5">
+          {/* Right Actions */}
+          <div className="flex items-center gap-1">
             {/* Language */}
             <div className="relative">
               <button
-                onClick={() => { setLangOpen(!langOpen); setMenuOpen(false); setUserOpen(false); }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                onClick={() => { setLangOpen(!langOpen); setExploreOpen(false); setUserOpen(false); setMenuOpen(false); }}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
               >
                 <span>{LANGUAGES.find((l) => l.code === language)?.flag}</span>
-                <span className="hidden sm:block">{LANGUAGES.find((l) => l.code === language)?.label}</span>
-                <svg className={`w-3 h-3 transition-transform ${langOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span className="hidden sm:block text-xs">{LANGUAGES.find((l) => l.code === language)?.label}</span>
+                <svg className={`w-3 h-3 transition-transform hidden sm:block ${langOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               <AnimatePresence>
                 {langOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.95 }}
+                    transition={{ duration: 0.12 }}
                     className="absolute top-full mt-1 end-0 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden w-28 z-50"
                   >
                     {LANGUAGES.map((lang) => (
                       <button
                         key={lang.code}
                         onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
-                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors ${
-                          language === lang.code ? "text-amber-600 font-semibold" : "text-gray-700 dark:text-gray-300"
-                        }`}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors ${language === lang.code ? "text-amber-600 bg-amber-50 dark:bg-amber-900/30 font-bold" : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"}`}
                       >
-                        <span>{lang.flag}</span>
-                        <span>{lang.label}</span>
+                        <span className="text-base">{lang.flag}</span>
+                        <span className="font-semibold">{lang.label}</span>
                       </button>
                     ))}
                   </motion.div>
@@ -105,6 +159,7 @@ export default function Navbar() {
             <button
               onClick={toggleDarkMode}
               className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+              title="Toggle dark mode"
             >
               {darkMode ? (
                 <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
@@ -118,25 +173,30 @@ export default function Navbar() {
             </button>
 
             {/* Favorites */}
-            <Link href="/favorites" className="relative p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+            <Link href="/favorites" className="relative p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all" title="Favorites">
               <svg className="w-5 h-5" fill={favorites.size > 0 ? "#f59e0b" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
               {favorites.size > 0 && (
-                <span className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-amber-500 rounded-full text-white text-[10px] flex items-center justify-center font-bold">
+                <span className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-amber-500 rounded-full text-white text-[9px] flex items-center justify-center font-black">
                   {favorites.size}
                 </span>
               )}
             </Link>
 
-            {/* Auth / User Menu */}
+            {/* Partner CTA (desktop) */}
+            <Link href="/join" className="hidden xl:flex items-center gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 rounded-lg text-xs font-bold transition-all border border-amber-200 dark:border-amber-800">
+              🏢 Partner
+            </Link>
+
+            {/* Auth */}
             {user ? (
               <div className="relative">
                 <button
-                  onClick={() => { setUserOpen(!userOpen); setMenuOpen(false); setLangOpen(false); }}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                  onClick={() => { setUserOpen(!userOpen); setExploreOpen(false); setLangOpen(false); setMenuOpen(false); }}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
                 >
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-xs font-black shadow-sm">
                     {user.name[0].toUpperCase()}
                   </div>
                   <svg className={`w-3 h-3 text-gray-400 transition-transform hidden sm:block ${userOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,65 +206,74 @@ export default function Navbar() {
                 <AnimatePresence>
                   {userOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                      initial={{ opacity: 0, y: -6, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute top-full mt-1 end-0 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden w-44 z-50"
+                      exit={{ opacity: 0, y: -6, scale: 0.95 }}
+                      transition={{ duration: 0.12 }}
+                      className="absolute top-full mt-1 end-0 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden w-48 z-50"
                     >
-                      <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                        <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user.name}</p>
-                        <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                      <div className="px-4 py-3 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-b border-gray-100 dark:border-gray-700">
+                        <p className="text-sm font-black text-gray-900 dark:text-white truncate">{user.name}</p>
+                        <p className="text-xs text-amber-600 dark:text-amber-400 capitalize font-semibold">{user.role}</p>
                       </div>
                       <div className="py-1">
-                        <Link href="/bookings" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
-                          📋 My Bookings
-                        </Link>
-                        <Link href="/favorites" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
-                          ❤️ Favorites
-                        </Link>
+                        {[
+                          { href: "/bookings", icon: "📋", label: "My Bookings" },
+                          { href: "/favorites", icon: "❤️", label: "Favorites" },
+                        ].map((item) => (
+                          <Link key={item.href} href={item.href} onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                            <span>{item.icon}</span>{item.label}
+                          </Link>
+                        ))}
                         {(user.role === "partner" || user.role === "admin") && (
-                          <Link href="/partner" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                          <Link href="/partner" onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
                             🏢 Partner Dashboard
                           </Link>
                         )}
                         {user.role === "admin" && (
-                          <Link href="/admin" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                          <Link href="/admin" onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
                             ⚙️ Admin Dashboard
                           </Link>
                         )}
-                        <button
-                          onClick={() => { logout(); setUserOpen(false); }}
-                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                        >
-                          🚪 {t("nav.logout")}
-                        </button>
+                        <div className="border-t border-gray-100 dark:border-gray-700 mt-1 pt-1">
+                          <button
+                            onClick={() => { logout(); closeAll(); }}
+                            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                          >
+                            🚪 {t("nav.logout")}
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             ) : (
-              <Link href="/login" className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-semibold transition-all shadow-sm active:scale-95">
-                {t("nav.login")}
-              </Link>
+              <div className="hidden sm:flex items-center gap-1.5">
+                <Link href="/login" className="px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-amber-600 dark:hover:text-amber-400 text-sm font-semibold transition-colors">
+                  {t("nav.login")}
+                </Link>
+                <Link href="/register" className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-sm shadow-amber-200 dark:shadow-amber-900/30 active:scale-95">
+                  Sign Up
+                </Link>
+              </div>
             )}
 
             {/* Mobile menu toggle */}
             <button
-              onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); setUserOpen(false); }}
+              onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); setUserOpen(false); setExploreOpen(false); }}
               className="lg:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {menuOpen
-                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />}
+                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />}
               </svg>
             </button>
           </div>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile Menu */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -214,37 +283,47 @@ export default function Navbar() {
               transition={{ duration: 0.2 }}
               className="lg:hidden overflow-hidden border-t border-gray-100 dark:border-gray-800"
             >
-              <div className="py-3 flex flex-col gap-1">
-                {links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      isActive(link.href)
-                        ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
-                    }`}
-                  >
-                    {link.label}
+              <div className="py-3 flex flex-col gap-0.5">
+                <Link href="/" onClick={closeAll} className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive("/") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"}`}>
+                  🏠 {t("nav.home")}
+                </Link>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-4 pt-2 pb-1">Explore</p>
+                {EXPLORE_LINKS.map((link) => (
+                  <Link key={link.href} href={link.href} onClick={closeAll} className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive(link.href) ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"}`}>
+                    <span>{link.icon}</span>{link.label}
                   </Link>
                 ))}
+
                 {user ? (
                   <>
-                    <Link href="/bookings" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">📋 My Bookings</Link>
-                    {(user.role === "partner" || user.role === "admin") && (
-                      <Link href="/partner" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">🏢 Partner</Link>
-                    )}
-                    {user.role === "admin" && (
-                      <Link href="/admin" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">⚙️ Admin</Link>
-                    )}
-                    <button onClick={() => { logout(); setMenuOpen(false); }} className="text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">🚪 {t("nav.logout")}</button>
+                    <div className="border-t border-gray-100 dark:border-gray-800 mt-2 pt-2">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-4 pb-1">Account</p>
+                      <Link href="/bookings" onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">📋 My Bookings</Link>
+                      {(user.role === "partner" || user.role === "admin") && (
+                        <Link href="/partner" onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">🏢 Partner Dashboard</Link>
+                      )}
+                      {user.role === "admin" && (
+                        <Link href="/admin" onClick={closeAll} className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">⚙️ Admin</Link>
+                      )}
+                      <button onClick={() => { logout(); closeAll(); }} className="w-full text-start flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">🚪 {t("nav.logout")}</button>
+                    </div>
                   </>
                 ) : (
-                  <Link href="/login" onClick={() => setMenuOpen(false)} className="mx-4 mt-2 px-4 py-2.5 bg-amber-500 text-white rounded-lg text-sm font-semibold text-center">
-                    {t("nav.login")}
-                  </Link>
+                  <div className="border-t border-gray-100 dark:border-gray-800 mt-2 pt-2 px-4 flex gap-2">
+                    <Link href="/login" onClick={closeAll} className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-bold text-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                      {t("nav.login")}
+                    </Link>
+                    <Link href="/register" onClick={closeAll} className="flex-1 py-2.5 bg-amber-500 text-white rounded-xl text-sm font-bold text-center hover:bg-amber-600 transition-all">
+                      Sign Up
+                    </Link>
+                  </div>
                 )}
+
+                <div className="px-4 mt-2">
+                  <Link href="/join" onClick={closeAll} className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl text-sm font-bold transition-all">
+                    🏢 Become a Partner
+                  </Link>
+                </div>
               </div>
             </motion.div>
           )}

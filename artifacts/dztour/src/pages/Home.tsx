@@ -5,7 +5,8 @@ import { motion, useInView } from "framer-motion";
 import {
   Landmark, UtensilsCrossed, Hotel, Compass, Car, Target,
   ShoppingBag, Map, Star, MapPin, ChevronRight, TrendingUp,
-  BarChart2, Eye, Quote,
+  BarChart2, Eye, Quote, Users, Building2, Navigation,
+  Tent, Waves, Telescope, Sailboat,
 } from "lucide-react";
 import { api, type ApiListing } from "@/lib/api";
 import algiersImg from "@assets/algeria-algiers.png";
@@ -151,11 +152,11 @@ export default function Home() {
               {t("home.hero.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
-              <Link href="/attractions" className="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-black text-base transition-all shadow-2xl shadow-amber-500/40 active:scale-95">
-                🗺️ {t("home.hero.cta")}
+              <Link href="/attractions" className="inline-flex items-center gap-2.5 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-black text-base transition-all shadow-2xl shadow-amber-500/40 active:scale-95">
+                <Navigation className="w-5 h-5" /> {t("home.hero.cta")}
               </Link>
-              <Link href="/join" className="px-8 py-4 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white rounded-2xl font-black text-base border border-white/30 transition-all active:scale-95">
-                🏢 {t("home.hero.partnerCta")}
+              <Link href="/join" className="inline-flex items-center gap-2.5 px-8 py-4 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white rounded-2xl font-black text-base border border-white/30 transition-all active:scale-95">
+                <Building2 className="w-5 h-5" /> {t("home.hero.partnerCta")}
               </Link>
             </div>
           </motion.div>
@@ -182,13 +183,15 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
             {[
-              { end: 22, suffix: "+", labelKey: "home.stats.places", icon: "📍" },
-              { end: 8, suffix: "", labelKey: "home.stats.cities", icon: "🏙️" },
-              { end: 1200, suffix: "+", labelKey: "home.stats.tourists", icon: "😊" },
-              { end: 48, suffix: "★", labelKey: "home.stats.rating", icon: "⭐", divisor: 10 },
+              { end: 22, suffix: "+", labelKey: "home.stats.places", Icon: MapPin, color: "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" },
+              { end: 8, suffix: "", labelKey: "home.stats.cities", Icon: Building2, color: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400" },
+              { end: 1200, suffix: "+", labelKey: "home.stats.tourists", Icon: Users, color: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400" },
+              { end: 48, suffix: "★", labelKey: "home.stats.rating", Icon: Star, color: "bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400", divisor: 10 },
             ].map((s) => (
               <div key={s.labelKey} className="p-3">
-                <div className="text-3xl mb-2">{s.icon}</div>
+                <div className={`inline-flex items-center justify-center w-11 h-11 rounded-2xl ${s.color} mb-2`}>
+                  <s.Icon className="w-5 h-5" />
+                </div>
                 <div className="text-3xl sm:text-4xl font-black text-amber-500 mb-1">
                   {s.divisor
                     ? <span>{(s.end / s.divisor).toFixed(1)}{s.suffix}</span>
@@ -364,7 +367,7 @@ export default function Home() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Accommodations</p>
-                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">🏨 {t("home.topHotels")}</h2>
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><Hotel className="w-7 h-7 text-blue-500" />{t("home.topHotels")}</h2>
               </div>
               <Link href="/hotels" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                 {t("home.viewAll")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -475,10 +478,10 @@ export default function Home() {
                 <p className="text-white/75 text-sm mb-6 leading-relaxed max-w-sm">{t("home.sahara.desc")}</p>
                 <div className="flex gap-3 flex-wrap">
                   <Link href="/attractions" className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black text-sm transition-all active:scale-95">
-                    🏜️ {t("home.sahara.btn1")}
+                    <Tent className="w-4 h-4" /> {t("home.sahara.btn1")}
                   </Link>
                   <Link href="/guides" className="inline-flex items-center gap-2 px-6 py-3 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white rounded-xl font-black text-sm border border-white/30 transition-all active:scale-95">
-                    🧭 {t("home.sahara.btn2")}
+                    <Compass className="w-4 h-4" /> {t("home.sahara.btn2")}
                   </Link>
                 </div>
               </div>
@@ -492,7 +495,7 @@ export default function Home() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <p className="text-xs font-black text-rose-600 uppercase tracking-widest mb-1">Cuisine</p>
-                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">🍽️ {t("home.topRestaurants")}</h2>
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><UtensilsCrossed className="w-7 h-7 text-rose-500" />{t("home.topRestaurants")}</h2>
               </div>
               <Link href="/restaurants" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                 {t("home.viewAll")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -545,7 +548,7 @@ export default function Home() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <p className="text-xs font-black text-purple-600 uppercase tracking-widest mb-1">Things To Do</p>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">🎯 {t("home.activities")}</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><Target className="w-7 h-7 text-purple-500" />{t("home.activities")}</h2>
             </div>
             <Link href="/activities" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
               {t("home.viewAll")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -553,17 +556,27 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { icon: "🐪", title: "Camel Trekking", city: "Tamanrasset", price: "2,500", color: "from-yellow-400 to-amber-500" },
-              { icon: "🏺", title: "Pottery Workshop", city: "Ghardaia", price: "800", color: "from-amber-400 to-orange-500" },
-              { icon: "🤿", title: "Snorkeling", city: "Bejaia", price: "3,200", color: "from-cyan-400 to-blue-500" },
-              { icon: "⭐", title: "Stargazing Night", city: "Tamanrasset", price: "1,200", color: "from-indigo-500 to-blue-600" },
+              { Icon: Compass, img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400&q=75", title: "Camel Trekking", city: "Tamanrasset", price: "2,500", color: "from-yellow-400 to-amber-500" },
+              { Icon: ShoppingBag, img: "https://images.unsplash.com/photo-1555529902-5261145633bf?w=400&q=75", title: "Pottery Workshop", city: "Ghardaia", price: "800", color: "from-amber-400 to-orange-500" },
+              { Icon: Waves, img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=75", title: "Snorkeling", city: "Bejaia", price: "3,200", color: "from-cyan-400 to-blue-500" },
+              { Icon: Telescope, img: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=400&q=75", title: "Stargazing Night", city: "Tamanrasset", price: "1,200", color: "from-indigo-500 to-blue-600" },
             ].map((act, i) => (
               <Link key={act.title} href="/activities">
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }} className="group cursor-pointer">
-                  <div className={`relative h-36 rounded-2xl bg-gradient-to-br ${act.color} overflow-hidden mb-3 flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shadow-md`}>
-                    <span className="text-5xl group-hover:scale-110 transition-transform duration-200">{act.icon}</span>
+                  <div className={`relative h-36 rounded-2xl bg-gradient-to-br ${act.color} overflow-hidden mb-3 group-hover:shadow-xl transition-all duration-300 shadow-md`}>
+                    <img
+                      src={act.img}
+                      alt={act.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out opacity-80"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    <div className="absolute top-3 start-3">
+                      <act.Icon className="w-6 h-6 text-white drop-shadow" />
+                    </div>
                     <div className="absolute bottom-2 end-2">
-                      <span className="text-xs font-black bg-black/30 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-black bg-black/40 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
                         {act.price} {t("common.dzd")}
                       </span>
                     </div>
@@ -581,7 +594,7 @@ export default function Home() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <p className="text-xs font-black text-pink-600 uppercase tracking-widest mb-1">Shopping</p>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">🛍️ {t("home.shops")}</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><ShoppingBag className="w-7 h-7 text-pink-500" />{t("home.shops")}</h2>
             </div>
             <Link href="/shops" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
               {t("home.viewAll")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -589,9 +602,9 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {[
-              { icon: "🏺", title: "Kabyle Pottery & Crafts", city: "Tizi Ouzou", desc: "Hand-painted traditional pottery and Berber jewelry", tag: "Handicrafts", color: "from-amber-400 to-orange-500" },
-              { icon: "🧵", title: "Tlemcen Silk Weaving", city: "Tlemcen", desc: "Authentic hand-woven silk textiles and traditional garments", tag: "Textiles", color: "from-fuchsia-400 to-purple-500" },
-              { icon: "🌿", title: "Saharan Spice Market", city: "Ghardaia", desc: "Aromatic spices, dates, and desert herbs from M'Zab", tag: "Food & Spices", color: "from-green-400 to-emerald-500" },
+              { Icon: ShoppingBag, title: "Kabyle Pottery & Crafts", city: "Tizi Ouzou", desc: "Hand-painted traditional pottery and Berber jewelry", tag: "Handicrafts", color: "from-amber-400 to-orange-500", iconBg: "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" },
+              { Icon: Sailboat, title: "Tlemcen Silk Weaving", city: "Tlemcen", desc: "Authentic hand-woven silk textiles and traditional garments", tag: "Textiles", color: "from-fuchsia-400 to-purple-500", iconBg: "bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400" },
+              { Icon: Tent, title: "Saharan Spice Market", city: "Ghardaia", desc: "Aromatic spices, dates, and desert herbs from M'Zab", tag: "Food & Spices", color: "from-green-400 to-emerald-500", iconBg: "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400" },
             ].map((shop, i) => (
               <Link key={shop.title} href="/shops">
                 <motion.div
@@ -600,8 +613,8 @@ export default function Home() {
                   transition={{ delay: i * 0.1 }}
                   className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
                 >
-                  <div className={`w-12 h-12 bg-gradient-to-br ${shop.color} rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform shadow-md`}>
-                    {shop.icon}
+                  <div className={`w-12 h-12 ${shop.iconBg} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm border border-current/10`}>
+                    <shop.Icon className="w-6 h-6" />
                   </div>
                   <span className="text-xs font-black text-pink-600 bg-pink-50 dark:bg-pink-900/20 px-2.5 py-1 rounded-full">{shop.tag}</span>
                   <h4 className="font-black text-gray-900 dark:text-white text-sm mt-2 mb-1 group-hover:text-pink-600 transition-colors">{shop.title}</h4>
@@ -669,16 +682,16 @@ export default function Home() {
             <div className="absolute bottom-0 start-0 w-48 h-48 bg-amber-500/5 rounded-full translate-y-1/2 -translate-x-1/2" />
             <div className="relative text-center max-w-2xl mx-auto">
               <span className="inline-flex items-center gap-2 text-xs font-black text-amber-400 bg-amber-400/10 px-4 py-1.5 rounded-full border border-amber-400/30 mb-5 tracking-widest uppercase">
-                🚀 {t("home.partnerCta.badge")}
+                <TrendingUp className="w-3.5 h-3.5" /> {t("home.partnerCta.badge")}
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-white mb-4 leading-tight">{t("home.partnerCta.title")}</h2>
               <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-xl mx-auto">{t("home.partnerCta.subtitle")}</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/join" className="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black transition-all shadow-lg shadow-amber-500/30 active:scale-95">
-                  🏢 {t("home.partnerCta.btn1")}
+                <Link href="/join" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black transition-all shadow-lg shadow-amber-500/30 active:scale-95">
+                  <Building2 className="w-5 h-5" /> {t("home.partnerCta.btn1")}
                 </Link>
-                <Link href="/register" className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-black border border-white/20 transition-all active:scale-95">
-                  👤 {t("home.partnerCta.btn2")}
+                <Link href="/register" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-black border border-white/20 transition-all active:scale-95">
+                  <Users className="w-5 h-5" /> {t("home.partnerCta.btn2")}
                 </Link>
               </div>
               <div className="grid grid-cols-3 gap-6 mt-10 pt-8 border-t border-white/10">

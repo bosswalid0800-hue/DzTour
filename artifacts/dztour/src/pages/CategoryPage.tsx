@@ -4,12 +4,11 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import {
   Landmark, UtensilsCrossed, Hotel, Car, Compass,
-  MapPin, Star, Heart, ChevronRight, SlidersHorizontal,
-  Wifi, Clock, Phone, DollarSign,
+  SlidersHorizontal,
 } from "lucide-react";
 import { api, type ApiListing } from "@/lib/api";
-import { useApp } from "@/context/AppContext";
 import { SkeletonCard } from "@/components/SkeletonCard";
+import PlaceCard from "@/components/PlaceCard";
 
 const CATEGORY_META: Record<string, {
   Icon: React.FC<{ className?: string }>;
@@ -18,78 +17,62 @@ const CATEGORY_META: Record<string, {
   textColor: string;
   apiTypes: string[];
   descKey: string;
+  heroImg: string;
 }> = {
   attraction: {
     Icon: Landmark,
     color: "text-amber-600 dark:text-amber-400",
-    bgGrad: "from-amber-400 via-orange-500 to-amber-600",
+    bgGrad: "from-amber-500 via-orange-500 to-amber-700",
     textColor: "amber",
     apiTypes: ["attraction"],
     descKey: "categories.attraction",
+    heroImg: "https://images.unsplash.com/photo-1530973428-5bf2db2e4d71?w=1200&q=75",
   },
   restaurant: {
     Icon: UtensilsCrossed,
     color: "text-rose-600 dark:text-rose-400",
-    bgGrad: "from-rose-400 via-pink-500 to-rose-600",
+    bgGrad: "from-rose-500 via-pink-500 to-rose-700",
     textColor: "rose",
     apiTypes: ["restaurant"],
     descKey: "categories.restaurant",
+    heroImg: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=75",
   },
   hotel: {
     Icon: Hotel,
     color: "text-blue-600 dark:text-blue-400",
-    bgGrad: "from-blue-400 via-indigo-500 to-blue-600",
+    bgGrad: "from-blue-500 via-indigo-500 to-blue-700",
     textColor: "blue",
     apiTypes: ["hotel", "airbnb"],
     descKey: "categories.hotel",
+    heroImg: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=75",
   },
   transport: {
     Icon: Car,
     color: "text-teal-600 dark:text-teal-400",
-    bgGrad: "from-teal-400 via-cyan-500 to-teal-600",
+    bgGrad: "from-teal-500 via-cyan-500 to-teal-700",
     textColor: "teal",
     apiTypes: ["car_rental", "taxi"],
     descKey: "categories.transport",
+    heroImg: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1200&q=75",
   },
   guide: {
     Icon: Compass,
     color: "text-emerald-600 dark:text-emerald-400",
-    bgGrad: "from-emerald-400 via-teal-500 to-emerald-600",
+    bgGrad: "from-emerald-500 via-teal-500 to-emerald-700",
     textColor: "emerald",
     apiTypes: ["guide"],
     descKey: "categories.guide",
+    heroImg: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=75",
   },
 };
 
-const TYPE_GRADIENTS: Record<string, string> = {
-  attraction: "from-amber-400 to-orange-500",
-  restaurant: "from-rose-400 to-pink-500",
-  hotel: "from-blue-400 to-indigo-500",
-  airbnb: "from-pink-400 to-rose-500",
-  car_rental: "from-teal-400 to-cyan-500",
-  taxi: "from-yellow-400 to-amber-500",
-  guide: "from-emerald-400 to-teal-500",
-  emergency: "from-red-400 to-rose-500",
-};
-
-const TYPE_ICONS: Record<string, React.FC<{ className?: string }>> = {
-  attraction: ({ className }) => <Landmark className={className} />,
-  restaurant: ({ className }) => <UtensilsCrossed className={className} />,
-  hotel: ({ className }) => <Hotel className={className} />,
-  airbnb: ({ className }) => <Hotel className={className} />,
-  car_rental: ({ className }) => <Car className={className} />,
-  taxi: ({ className }) => <Car className={className} />,
-  guide: ({ className }) => <Compass className={className} />,
-};
 
 interface Props {
   category: keyof typeof CATEGORY_META;
 }
 
 export default function CategoryPage({ category }: Props) {
-  const { t, i18n } = useTranslation();
-  const { isFavorite, toggleFavorite } = useApp();
-  const lang = i18n.language as "en" | "fr" | "ar";
+  const { t } = useTranslation();
   const [listings, setListings] = useState<ApiListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [city, setCity] = useState("");
@@ -117,12 +100,6 @@ export default function CategoryPage({ category }: Props) {
     return [...list].sort((a, b) => (a.priceFrom ?? 999999) - (b.priceFrom ?? 999999));
   }, [listings, city, sortBy]);
 
-  const getName = (l: ApiListing) =>
-    lang === "fr" ? l.nameFr : lang === "ar" ? l.nameAr : l.nameEn;
-
-  const getDesc = (l: ApiListing) =>
-    lang === "ar" ? (l.descAr ?? l.descEn ?? "") : lang === "fr" ? (l.descFr ?? l.descEn ?? "") : (l.descEn ?? "");
-
   const SORT_LABELS: Record<string, string> = {
     rating: t("categoryPage.sortRating"),
     reviews: t("categoryPage.sortReviews"),
@@ -132,24 +109,33 @@ export default function CategoryPage({ category }: Props) {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-16">
       {/* Hero Banner */}
-      <div className={`relative bg-gradient-to-br ${meta.bgGrad} py-16 px-4 overflow-hidden`}>
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-4 start-8 text-white">
-            <CategoryIcon className="w-40 h-40 opacity-20" />
+      <div className={`relative bg-gradient-to-br ${meta.bgGrad} py-20 px-4 overflow-hidden`}>
+        {/* Real background photo */}
+        <img
+          src={meta.heroImg}
+          alt={category}
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover opacity-30 dark:opacity-20 mix-blend-overlay"
+          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+        />
+        {/* Subtle pattern overlay */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-6 start-10">
+            <CategoryIcon className="w-48 h-48 text-white" />
           </div>
-          <div className="absolute bottom-4 end-8 text-white">
-            <CategoryIcon className="w-24 h-24 opacity-10" />
+          <div className="absolute bottom-4 end-10">
+            <CategoryIcon className="w-28 h-28 text-white" />
           </div>
         </div>
         <div className="max-w-7xl mx-auto relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-5 border border-white/30">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-5 border border-white/30 shadow-xl">
               <CategoryIcon className="w-9 h-9 text-white" />
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black text-white mb-3 leading-tight">
+            <h1 className="text-4xl sm:text-5xl font-black text-white mb-3 leading-tight drop-shadow-lg">
               {t(`categories.${category}`, category.charAt(0).toUpperCase() + category.slice(1))}
             </h1>
-            <p className="text-white/80 text-lg font-medium">
+            <p className="text-white/90 text-lg font-medium drop-shadow">
               {loading ? (
                 <span className="inline-block w-48 h-5 bg-white/20 rounded-full animate-pulse" />
               ) : (
@@ -225,113 +211,9 @@ export default function CategoryPage({ category }: Props) {
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filtered.map((listing, i) => {
-              const fav = isFavorite(listing.id);
-              const TypeIcon = TYPE_ICONS[listing.type];
-
-              return (
-                <motion.div
-                  key={listing.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.05 }}
-                  className="group relative bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 dark:border-gray-700"
-                >
-                  {/* Image */}
-                  <div className="relative h-48 overflow-hidden">
-                    {listing.imageUrl ? (
-                      <img
-                        src={listing.imageUrl}
-                        alt={getName(listing)}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
-                          (e.target as HTMLImageElement).nextElementSibling?.classList.remove("hidden");
-                        }}
-                      />
-                    ) : null}
-                    {/* Fallback gradient */}
-                    <div className={`${listing.imageUrl ? "hidden" : ""} absolute inset-0 bg-gradient-to-br ${TYPE_GRADIENTS[listing.type] ?? "from-gray-400 to-gray-500"} flex items-center justify-center`}>
-                      {TypeIcon && <TypeIcon className="w-16 h-16 text-white/30" />}
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-
-                    {/* Badges */}
-                    <div className="absolute top-3 start-3 flex gap-1.5 flex-wrap">
-                      {listing.priceFrom && (
-                        <span className="text-xs font-bold bg-amber-500/95 text-white px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
-                          <DollarSign className="w-3 h-3" />
-                          {listing.priceFrom.toLocaleString()} {t("common.dzd")}
-                        </span>
-                      )}
-                      {listing.isFeatured && (
-                        <span className="text-xs font-bold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full border border-white/30">
-                          ⭐ {t("categoryPage.featured")}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* City */}
-                    <div className="absolute bottom-3 start-3">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold bg-black/30 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
-                        <MapPin className="w-3 h-3" />
-                        {listing.city}
-                      </span>
-                    </div>
-
-                    {/* Favorite button */}
-                    <button
-                      onClick={(e) => { e.preventDefault(); toggleFavorite(listing.id); }}
-                      className={`absolute top-3 end-3 w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90 backdrop-blur-sm border ${
-                        fav
-                          ? "bg-red-500 border-red-400 shadow-lg shadow-red-500/30"
-                          : "bg-black/20 border-white/30 hover:bg-black/40"
-                      }`}
-                    >
-                      <Heart
-                        className={`w-4 h-4 ${fav ? "fill-white text-white" : "text-white"}`}
-                        fill={fav ? "white" : "none"}
-                      />
-                    </button>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-4">
-                    <h3 className="font-black text-gray-900 dark:text-white text-base line-clamp-1 mb-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                      {getName(listing)}
-                    </h3>
-                    <p className="text-gray-500 dark:text-gray-400 text-xs line-clamp-2 mb-3 leading-relaxed">
-                      {getDesc(listing).substring(0, 85)}...
-                    </p>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex flex-col gap-0.5">
-                        <div className="flex items-center gap-1">
-                          <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                          <span className="text-sm font-bold text-gray-900 dark:text-white">{listing.rating.toFixed(1)}</span>
-                          <span className="text-xs text-gray-400">({listing.reviewCount})</span>
-                        </div>
-                        {listing.phone && (
-                          <span className="text-xs text-gray-400 flex items-center gap-1">
-                            <Phone className="w-3 h-3" />
-                            {listing.phone}
-                          </span>
-                        )}
-                      </div>
-
-                      <Link
-                        href={`/place/${listing.id}`}
-                        className="inline-flex items-center gap-1 px-3 py-2 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 rounded-xl text-xs font-bold transition-all active:scale-95"
-                      >
-                        {t("common.viewDetails")}
-                        <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+            {filtered.map((listing, i) => (
+              <PlaceCard key={listing.id} listing={listing} index={i} />
+            ))}
           </div>
         )}
       </div>

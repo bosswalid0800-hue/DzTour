@@ -1,30 +1,57 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { Heart, Star, MapPin, ChevronRight, Landmark, UtensilsCrossed, Hotel, Car, Compass, Home as HomeIcon, AlertCircle } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { ApiListing } from "@/lib/api";
 
-const TYPE_GRADIENTS: Record<string, string> = {
-  attraction: "from-amber-400 via-orange-400 to-red-400",
-  restaurant: "from-rose-400 via-pink-400 to-orange-400",
-  hotel: "from-blue-400 via-indigo-400 to-purple-400",
-  car_rental: "from-teal-400 via-cyan-400 to-blue-400",
-  taxi: "from-yellow-400 via-amber-400 to-orange-400",
-  guide: "from-emerald-400 via-teal-400 to-cyan-400",
-  airbnb: "from-pink-400 via-rose-400 to-red-400",
-  emergency: "from-red-400 via-rose-400 to-pink-400",
+const TYPE_FALLBACK_IMAGES: Record<string, string> = {
+  attraction: "https://images.unsplash.com/photo-1530973428-5bf2db2e4d71?w=600&q=75",
+  restaurant: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=75",
+  hotel: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=75",
+  airbnb: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=75",
+  car_rental: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&q=75",
+  taxi: "https://images.unsplash.com/photo-1597404294360-feeeda04612e?w=600&q=75",
+  guide: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=600&q=75",
+  emergency: "https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=600&q=75",
 };
 
-const TYPE_ICONS: Record<string, string> = {
-  attraction: "🏛️",
-  restaurant: "🍽️",
-  hotel: "🏨",
-  car_rental: "🚗",
-  taxi: "🚕",
-  guide: "🧭",
-  airbnb: "🏠",
-  emergency: "🚑",
+const TYPE_GRADIENTS: Record<string, string> = {
+  attraction: "from-amber-400 to-orange-500",
+  restaurant: "from-rose-400 to-pink-500",
+  hotel: "from-blue-400 to-indigo-500",
+  car_rental: "from-teal-400 to-cyan-500",
+  taxi: "from-yellow-400 to-amber-500",
+  guide: "from-emerald-400 to-teal-500",
+  airbnb: "from-pink-400 to-rose-500",
+  emergency: "from-red-400 to-rose-500",
 };
+
+const TYPE_BADGE_BG: Record<string, string> = {
+  attraction: "bg-amber-500",
+  restaurant: "bg-rose-500",
+  hotel: "bg-blue-600",
+  airbnb: "bg-pink-500",
+  car_rental: "bg-teal-500",
+  taxi: "bg-yellow-500",
+  guide: "bg-emerald-600",
+  emergency: "bg-red-600",
+};
+
+function TypeIcon({ type, className }: { type: string; className?: string }) {
+  switch (type) {
+    case "attraction": return <Landmark className={className} />;
+    case "restaurant": return <UtensilsCrossed className={className} />;
+    case "hotel": return <Hotel className={className} />;
+    case "airbnb": return <HomeIcon className={className} />;
+    case "car_rental": return <Car className={className} />;
+    case "taxi": return <Car className={className} />;
+    case "guide": return <Compass className={className} />;
+    case "emergency": return <AlertCircle className={className} />;
+    default: return <MapPin className={className} />;
+  }
+}
 
 interface Props {
   listing: ApiListing;
@@ -37,86 +64,125 @@ export default function PlaceCard({ listing, index = 0 }: Props) {
   const lang = i18n.language as "en" | "fr" | "ar";
   const fav = isFavorite(listing.id);
 
+  const [imgFailed, setImgFailed] = useState(false);
+
   const getName = () =>
     lang === "fr" ? listing.nameFr : lang === "ar" ? listing.nameAr : listing.nameEn;
   const getDesc = () =>
     lang === "fr" ? listing.descFr : lang === "ar" ? listing.descAr : listing.descEn;
 
+  const gradient = TYPE_GRADIENTS[listing.type] ?? "from-gray-400 to-gray-500";
+  const badgeBg = TYPE_BADGE_BG[listing.type] ?? "bg-gray-500";
+
+  const primaryImg = !imgFailed && listing.imageUrl ? listing.imageUrl : undefined;
+  const fallbackImg = TYPE_FALLBACK_IMAGES[listing.type];
+  const displayImg = primaryImg ?? fallbackImg;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      className="group relative bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700"
+      transition={{ duration: 0.4, delay: Math.min(index, 10) * 0.05 }}
+      className="group relative bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 border border-gray-100 dark:border-gray-700"
     >
-      <div className="relative h-44 overflow-hidden">
-        {listing.imageUrl ? (
+      {/* Image area */}
+      <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-700">
+        {displayImg ? (
           <img
-            src={listing.imageUrl}
+            src={displayImg}
             alt={getName()}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+            onError={() => { if (primaryImg) setImgFailed(true); }}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
           />
         ) : (
-          <div className={`absolute inset-0 bg-gradient-to-br ${TYPE_GRADIENTS[listing.type] ?? "from-gray-400 to-gray-500"} opacity-90`}>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-5xl opacity-40">{TYPE_ICONS[listing.type] ?? "📍"}</span>
-            </div>
+          <div className={`absolute inset-0 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
+            <TypeIcon type={listing.type} className="w-14 h-14 text-white/30" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-        <div className="absolute bottom-3 start-3 flex items-center gap-1.5">
-          <span className="text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full border border-white/30">
-            {listing.city}
+
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
+
+        {/* Type badge — top start */}
+        <div className="absolute top-3 start-3">
+          <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${badgeBg} text-white px-2.5 py-1 rounded-full shadow-md`}>
+            <TypeIcon type={listing.type} className="w-3 h-3" />
+            <span className="capitalize">{listing.type.replace("_", " ")}</span>
           </span>
-          {listing.isFeatured && (
-            <span className="text-xs font-semibold bg-amber-500/90 text-white px-2 py-0.5 rounded-full">⭐</span>
-          )}
         </div>
+
+        {/* Featured star — next to type badge if featured */}
+        {listing.isFeatured && (
+          <div className="absolute top-3 end-12">
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold bg-amber-500 text-white px-2 py-1 rounded-full shadow-md">
+              <Star className="w-3 h-3 fill-white" />
+            </span>
+          </div>
+        )}
+
+        {/* Favorite button — top end */}
         <button
           onClick={(e) => { e.preventDefault(); toggleFavorite(listing.id); }}
-          className="absolute top-3 end-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center transition-all hover:bg-white/40 active:scale-90"
+          className={`absolute top-3 end-3 w-8 h-8 rounded-full backdrop-blur-sm border flex items-center justify-center transition-all active:scale-90 shadow-md ${
+            fav
+              ? "bg-red-500/90 border-red-400"
+              : "bg-black/30 border-white/30 hover:bg-black/50"
+          }`}
         >
-          <svg
-            className={`w-4 h-4 transition-all ${fav ? "fill-red-400 stroke-red-400" : "fill-none stroke-white"}`}
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
+          <Heart className={`w-4 h-4 transition-all ${fav ? "fill-white text-white" : "fill-none text-white"}`} />
         </button>
+
+        {/* City — bottom start */}
+        <div className="absolute bottom-3 start-3">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-black/40 backdrop-blur-sm text-white px-2.5 py-1 rounded-full border border-white/20">
+            <MapPin className="w-3 h-3" />
+            {listing.city}
+          </span>
+        </div>
+
+        {/* Price — bottom end */}
+        {listing.priceFrom && (
+          <div className="absolute bottom-3 end-3">
+            <span className="text-[11px] font-black bg-amber-500/95 backdrop-blur-sm text-white px-2.5 py-1 rounded-full shadow">
+              {listing.priceFrom.toLocaleString()} {t("common.dzd")}
+            </span>
+          </div>
+        )}
       </div>
 
+      {/* Content */}
       <div className="p-4">
-        <h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight mb-1 line-clamp-1">
+        <h3 className="font-black text-gray-900 dark:text-white text-sm leading-tight mb-1.5 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
           {getName()}
         </h3>
-        <p className="text-gray-500 dark:text-gray-400 text-sm line-clamp-2 mb-3 leading-relaxed">
-          {(getDesc() ?? "")?.substring(0, 90)}...
+        <p className="text-gray-500 dark:text-gray-400 text-xs line-clamp-2 mb-3 leading-relaxed">
+          {(getDesc() ?? "").substring(0, 100)}
         </p>
 
         <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-1">
-              <svg className="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 24 24">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-              </svg>
-              <span className="text-sm font-semibold text-gray-900 dark:text-white">{listing.rating.toFixed(1)}</span>
-              <span className="text-xs text-gray-400">({listing.reviewCount})</span>
+          <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, j) => (
+                <Star
+                  key={j}
+                  className={`w-3 h-3 ${
+                    j < Math.round(listing.rating)
+                      ? "fill-amber-400 text-amber-400"
+                      : "fill-gray-200 text-gray-200 dark:fill-gray-600 dark:text-gray-600"
+                  }`}
+                />
+              ))}
             </div>
-            {listing.priceFrom && (
-              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                {listing.priceFrom.toLocaleString()} DZD
-              </span>
-            )}
+            <span className="text-xs font-bold text-gray-800 dark:text-gray-200 ms-0.5">{listing.rating.toFixed(1)}</span>
+            <span className="text-[10px] text-gray-400">({listing.reviewCount})</span>
           </div>
           <Link
             href={`/place/${listing.id}`}
-            className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 transition-colors flex items-center gap-1"
+            className="flex items-center gap-0.5 text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
           >
             {t("common.viewDetails")}
-            <svg className="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
+            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </Link>
         </div>
       </div>

@@ -2,6 +2,12 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  Heart, Share2, ArrowLeft, Star, MapPin, Clock, Phone,
+  Navigation, Calendar, MessageCircle, CheckCircle2,
+  Landmark, UtensilsCrossed, Hotel, Car, Compass, Home as HomeIcon,
+  AlertCircle, Wifi, Tag,
+} from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { api, type ApiListing, type ApiReview } from "@/lib/api";
 
@@ -152,21 +158,15 @@ export default function PlaceDetail({ id }: Props) {
           onClick={() => navigate(-1 as any)}
           className="absolute top-20 start-4 sm:top-6 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white border border-white/30 hover:bg-white/30 transition-all"
         >
-          <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
         </button>
 
         <div className="absolute top-20 end-4 sm:top-6 flex gap-2">
-          <button onClick={() => toggleFavorite(listing.id)} className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 hover:bg-white/30 transition-all">
-            <svg className={`w-5 h-5 transition-all ${fav ? "fill-red-400 stroke-red-400" : "fill-none stroke-white"}`} strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
+          <button onClick={() => toggleFavorite(listing.id)} className={`w-10 h-10 backdrop-blur-sm rounded-full flex items-center justify-center border transition-all ${fav ? "bg-red-500/90 border-red-400" : "bg-white/20 border-white/30 hover:bg-white/30"}`}>
+            <Heart className={`w-5 h-5 transition-all ${fav ? "fill-white text-white" : "fill-none text-white"}`} />
           </button>
           <button onClick={handleShare} className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 hover:bg-white/30 transition-all">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
+            <Share2 className="w-5 h-5 text-white" />
           </button>
         </div>
 
@@ -175,8 +175,8 @@ export default function PlaceDetail({ id }: Props) {
         )}
 
         <div className="absolute bottom-0 left-0 right-0 p-6">
-          <span className="inline-block text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full mb-2 border border-white/30">
-            {listing.city} • {listing.type.replace("_", " ")}
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full mb-2 border border-white/30">
+            <MapPin className="w-3 h-3" />{listing.city} • {listing.type.replace("_", " ")}
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">{getName(listing)}</h1>
         </div>
@@ -188,7 +188,7 @@ export default function PlaceDetail({ id }: Props) {
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <svg className="w-5 h-5 fill-amber-400" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" /></svg>
+                <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
                 <span className="text-xl font-extrabold text-gray-900 dark:text-white">{avgRating.toFixed(1)}</span>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t("place.rating")}</p>
@@ -245,33 +245,24 @@ export default function PlaceDetail({ id }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           {listing.openingHours && (
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3">{t("place.openHours")}</h3>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-amber-500" />{t("place.openHours")}</h3>
               <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-                <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
                 <span className="text-sm">{listing.openingHours}</span>
               </div>
             </div>
           )}
           {getAddr(listing) && (
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3">Address</h3>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2"><MapPin className="w-4 h-4 text-amber-500" />Address</h3>
               <div className="flex items-start gap-2 text-gray-600 dark:text-gray-300">
-                <svg className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                </svg>
                 <span className="text-sm">{getAddr(listing)}</span>
               </div>
             </div>
           )}
           {listing.phone && (
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3">Phone</h3>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2"><Phone className="w-4 h-4 text-amber-500" />Phone</h3>
               <a href={`tel:${listing.phone}`} className="flex items-center gap-2 text-amber-600 dark:text-amber-400 hover:underline">
-                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
                 <span className="text-sm font-medium">{listing.phone}</span>
               </a>
             </div>
@@ -291,23 +282,17 @@ export default function PlaceDetail({ id }: Props) {
         {/* Actions */}
         <div className="flex gap-3 mb-8">
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold transition-all shadow-md hover:shadow-amber-500/30 active:scale-[0.99]">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-            </svg>
+            <Navigation className="w-5 h-5" />
             {t("place.directions")}
           </a>
           {BOOKABLE.includes(listing.type) && !bookingSuccess && (
             <button onClick={() => token ? setShowBooking(true) : navigate("/login")} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-all shadow-md active:scale-[0.99]">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+              <Calendar className="w-5 h-5" />
               Book Now
             </button>
           )}
           <button onClick={() => toggleFavorite(listing.id)} className={`flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold transition-all border ${fav ? "bg-red-50 dark:bg-red-900/20 text-red-500 border-red-200 dark:border-red-800" : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700"}`}>
-            <svg className={`w-5 h-5 ${fav ? "fill-red-400 stroke-red-400" : "fill-none stroke-current"}`} strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
+            <Heart className={`w-5 h-5 ${fav ? "fill-red-400 text-red-400" : "fill-none"}`} />
             {fav ? t("place.saved") : t("place.save")}
           </button>
         </div>
@@ -392,9 +377,7 @@ export default function PlaceDetail({ id }: Props) {
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button key={star} onClick={() => setNewReview((r) => ({ ...r, rating: star }))}>
-                        <svg className={`w-7 h-7 transition-all ${star <= newReview.rating ? "fill-amber-400" : "fill-gray-200 dark:fill-gray-700"}`} viewBox="0 0 24 24">
-                          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        </svg>
+                        <Star className={`w-7 h-7 transition-all ${star <= newReview.rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 dark:fill-gray-700 dark:text-gray-700"}`} />
                       </button>
                     ))}
                   </div>
@@ -413,7 +396,7 @@ export default function PlaceDetail({ id }: Props) {
 
           {reviews.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-8 text-center">
-              <div className="text-4xl mb-3">💬</div>
+              <div className="flex justify-center mb-3"><MessageCircle className="w-10 h-10 text-gray-300 dark:text-gray-600" /></div>
               <p className="text-gray-500 dark:text-gray-400 text-sm">{t("place.noComments")}</p>
             </div>
           ) : (
@@ -432,9 +415,7 @@ export default function PlaceDetail({ id }: Props) {
                     </div>
                     <div className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map((s) => (
-                        <svg key={s} className={`w-3.5 h-3.5 ${s <= review.rating ? "fill-amber-400" : "fill-gray-200 dark:fill-gray-700"}`} viewBox="0 0 24 24">
-                          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        </svg>
+                        <Star key={s} className={`w-3.5 h-3.5 ${s <= review.rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 dark:fill-gray-700 dark:text-gray-700"}`} />
                       ))}
                     </div>
                   </div>

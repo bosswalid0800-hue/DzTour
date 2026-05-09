@@ -7,17 +7,25 @@ import saharaImg from "@assets/algeria-sahara.png";
 
 export default function Register() {
   const { t } = useTranslation();
-  const { login } = useApp();
+  const { register } = useApp();
   const [, navigate] = useLocation();
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "user" });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.name || !form.email || !form.password) { setError("Please fill all fields"); return; }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 900));
-    login({ name: form.name, email: form.email });
-    navigate("/");
+    setError("");
+    try {
+      await register(form.name, form.email, form.password, form.role);
+      navigate("/");
+    } catch (err: any) {
+      setError(err.message || "Registration failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const update = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -69,6 +77,31 @@ export default function Register() {
                 />
               </div>
             ))}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Account Type</label>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: "user", label: "Tourist", icon: "🧳", desc: "Explore & book" },
+                  { value: "partner", label: "Business", icon: "🏢", desc: "List your services" },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => update("role", opt.value)}
+                    className={`p-3 rounded-xl border-2 text-left transition-all ${
+                      form.role === opt.value
+                        ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
+                        : "border-gray-200 dark:border-gray-700"
+                    }`}
+                  >
+                    <div className="text-xl mb-1">{opt.icon}</div>
+                    <div className="text-sm font-bold text-gray-900 dark:text-white">{opt.label}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">{opt.desc}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {error && <p className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{error}</p>}
             <button
               type="submit"
               disabled={loading}

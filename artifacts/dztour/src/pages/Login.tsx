@@ -18,14 +18,19 @@ export default function Login() {
     e.preventDefault();
     if (!email || !password) { setError("Please fill all fields"); return; }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    login({ name: email.split("@")[0], email });
-    navigate("/");
+    setError("");
+    try {
+      await login(email, password);
+      navigate("/");
+    } catch (err: any) {
+      setError(err.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex">
-      {/* Left image */}
       <div className="hidden lg:block w-1/2 relative">
         <img src={algiersImg} alt="Algeria" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-br from-amber-900/60 to-black/50" />
@@ -42,7 +47,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-16 bg-white dark:bg-gray-950">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
@@ -84,7 +88,7 @@ export default function Login() {
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
               />
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{error}</p>}
             <button
               type="submit"
               disabled={loading}
@@ -93,6 +97,10 @@ export default function Login() {
               {loading ? t("common.loading") : t("auth.login")}
             </button>
           </form>
+
+          <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800">
+            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">Demo: Register a new account to get started, or use admin@dztour.dz / admin123</p>
+          </div>
 
           <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             {t("auth.loginPrompt")}{" "}

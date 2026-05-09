@@ -13,6 +13,9 @@ import MapPage from "@/pages/MapPage";
 import CategoryPage from "@/pages/CategoryPage";
 import Favorites from "@/pages/Favorites";
 import PlaceDetail from "@/pages/PlaceDetail";
+import Bookings from "@/pages/Bookings";
+import AdminDashboard from "@/pages/AdminDashboard";
+import PartnerDashboard from "@/pages/PartnerDashboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -39,7 +42,13 @@ function AppRouter() {
       <Route path="/transport">
         {() => <CategoryPage category="transport" />}
       </Route>
+      <Route path="/guides">
+        {() => <CategoryPage category="guide" />}
+      </Route>
       <Route path="/favorites" component={Favorites} />
+      <Route path="/bookings" component={Bookings} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/partner" component={PartnerDashboard} />
       <Route path="/place/:id">
         {(params) => <PlaceDetail id={params.id} />}
       </Route>

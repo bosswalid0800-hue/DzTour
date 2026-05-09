@@ -16,17 +16,17 @@ export default function Navbar() {
   const [location] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
 
   const links = [
     { href: "/", label: t("nav.home") },
     { href: "/attractions", label: t("nav.attractions") },
     { href: "/restaurants", label: t("nav.restaurants") },
     { href: "/hotels", label: t("nav.hotels") },
-    { href: "/transport", label: t("nav.transport") },
     { href: "/map", label: t("nav.map") },
   ];
 
-  const isActive = (href: string) => location === href;
+  const isActive = (href: string) => href === "/" ? location === "/" : location.startsWith(href);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-amber-100 dark:border-gray-800 shadow-sm">
@@ -45,7 +45,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-0.5">
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -62,11 +62,11 @@ export default function Navbar() {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
-            {/* Language Selector */}
+          <div className="flex items-center gap-1.5">
+            {/* Language */}
             <div className="relative">
               <button
-                onClick={() => { setLangOpen(!langOpen); setMenuOpen(false); }}
+                onClick={() => { setLangOpen(!langOpen); setMenuOpen(false); setUserOpen(false); }}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
               >
                 <span>{LANGUAGES.find((l) => l.code === language)?.flag}</span>
@@ -105,7 +105,6 @@ export default function Navbar() {
             <button
               onClick={toggleDarkMode}
               className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
-              aria-label="Toggle dark mode"
             >
               {darkMode ? (
                 <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
@@ -120,35 +119,80 @@ export default function Navbar() {
 
             {/* Favorites */}
             <Link href="/favorites" className="relative p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
-              <svg className="w-5 h-5" fill={favorites.length > 0 ? "#f59e0b" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill={favorites.size > 0 ? "#f59e0b" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
-              {favorites.length > 0 && (
+              {favorites.size > 0 && (
                 <span className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-amber-500 rounded-full text-white text-[10px] flex items-center justify-center font-bold">
-                  {favorites.length}
+                  {favorites.size}
                 </span>
               )}
             </Link>
 
-            {/* Auth */}
+            {/* Auth / User Menu */}
             {user ? (
-              <div className="hidden sm:flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-sm font-bold shadow-sm">
-                  {user.name[0].toUpperCase()}
-                </div>
-                <button onClick={logout} className="text-sm text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors">
-                  {t("nav.logout")}
+              <div className="relative">
+                <button
+                  onClick={() => { setUserOpen(!userOpen); setMenuOpen(false); setLangOpen(false); }}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                >
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                    {user.name[0].toUpperCase()}
+                  </div>
+                  <svg className={`w-3 h-3 text-gray-400 transition-transform hidden sm:block ${userOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </button>
+                <AnimatePresence>
+                  {userOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full mt-1 end-0 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden w-44 z-50"
+                    >
+                      <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                        <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user.name}</p>
+                        <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                      </div>
+                      <div className="py-1">
+                        <Link href="/bookings" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                          📋 My Bookings
+                        </Link>
+                        <Link href="/favorites" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                          ❤️ Favorites
+                        </Link>
+                        {(user.role === "partner" || user.role === "admin") && (
+                          <Link href="/partner" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                            🏢 Partner Dashboard
+                          </Link>
+                        )}
+                        {user.role === "admin" && (
+                          <Link href="/admin" onClick={() => setUserOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                            ⚙️ Admin Dashboard
+                          </Link>
+                        )}
+                        <button
+                          onClick={() => { logout(); setUserOpen(false); }}
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                        >
+                          🚪 {t("nav.logout")}
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
-              <Link href="/login" className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-semibold transition-all shadow-sm hover:shadow-md active:scale-95">
+              <Link href="/login" className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-semibold transition-all shadow-sm active:scale-95">
                 {t("nav.login")}
               </Link>
             )}
 
-            {/* Mobile menu */}
+            {/* Mobile menu toggle */}
             <button
-              onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); }}
+              onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); setUserOpen(false); }}
               className="lg:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,7 +229,18 @@ export default function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                {!user && (
+                {user ? (
+                  <>
+                    <Link href="/bookings" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">📋 My Bookings</Link>
+                    {(user.role === "partner" || user.role === "admin") && (
+                      <Link href="/partner" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">🏢 Partner</Link>
+                    )}
+                    {user.role === "admin" && (
+                      <Link href="/admin" onClick={() => setMenuOpen(false)} className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">⚙️ Admin</Link>
+                    )}
+                    <button onClick={() => { logout(); setMenuOpen(false); }} className="text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">🚪 {t("nav.logout")}</button>
+                  </>
+                ) : (
                   <Link href="/login" onClick={() => setMenuOpen(false)} className="mx-4 mt-2 px-4 py-2.5 bg-amber-500 text-white rounded-lg text-sm font-semibold text-center">
                     {t("nav.login")}
                   </Link>

@@ -2,14 +2,28 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 0.2.0
+  description: DzTour Super-App API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: listings
+    description: All listing types
+  - name: reviews
+    description: User reviews and ratings
+  - name: bookings
+    description: Booking management
+  - name: favorites
+    description: User favorites
+  - name: businesses
+    description: Business registration and partner management
+  - name: admin
+    description: Admin dashboard
 paths:
   /healthz:
     get:
@@ -24,6 +38,574 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── LISTINGS ───
+  /listings:
+    get:
+      operationId: getListings
+      tags: [listings]
+      summary: List all listings with optional filters
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: minRating
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListingsPage"
+
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a new listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListingBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+
+  /listings/featured:
+    get:
+      operationId: getFeaturedListings
+      tags: [listings]
+      summary: Get featured listings for the homepage
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeaturedListings"
+
+  /listings/stats:
+    get:
+      operationId: getListingStats
+      tags: [listings]
+      summary: Platform-wide stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /listings/{id}:
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a single listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListingBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── REVIEWS ───
+  /listings/{id}/reviews:
+    get:
+      operationId: getListingReviews
+      tags: [reviews]
+      summary: Get reviews for a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{reviewId}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review
+      parameters:
+        - name: reviewId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── BOOKINGS ───
+  /bookings:
+    get:
+      operationId: getBookings
+      tags: [bookings]
+      summary: Get bookings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{bookingId}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a single booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update booking status
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+    delete:
+      operationId: deleteBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── FAVORITES ───
+  /favorites:
+    get:
+      operationId: getFavorites
+      tags: [favorites]
+      summary: Get saved favorites
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /favorites/{listingId}:
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add a listing to favorites
+      parameters:
+        - name: listingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove from favorites
+      parameters:
+        - name: listingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # ─── BUSINESSES ───
+  /businesses/register:
+    post:
+      operationId: registerBusiness
+      tags: [businesses]
+      summary: Register a new business partner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBusinessBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/partner/stats:
+    get:
+      operationId: getPartnerStats
+      tags: [businesses]
+      summary: Partner dashboard stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerStats"
+
+  /businesses/partner/listings:
+    get:
+      operationId: getPartnerListings
+      tags: [businesses]
+      summary: Get partner own listings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /businesses/partner/bookings:
+    get:
+      operationId: getPartnerBookings
+      tags: [businesses]
+      summary: Get bookings for partner listings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+  # ─── ADMIN ───
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Admin dashboard statistics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/listings:
+    get:
+      operationId: getAdminListings
+      tags: [admin]
+      summary: All listings (admin view)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /admin/listings/{id}/status:
+    patch:
+      operationId: updateListingStatus
+      tags: [admin]
+      summary: Approve or reject a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStatusBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+
+  /admin/businesses:
+    get:
+      operationId: getAdminBusinesses
+      tags: [admin]
+      summary: All business registrations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: All users
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/bookings:
+    get:
+      operationId: getAdminBookings
+      tags: [admin]
+      summary: All bookings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +613,489 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          default: user
+      required: [name, email, password]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [token, user]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        phone:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, email, role, createdAt]
+
+    Listing:
+      type: object
+      properties:
+        id:
+          type: integer
+        businessId:
+          type: ["integer", "null"]
+        type:
+          type: string
+        nameEn:
+          type: string
+        nameFr:
+          type: string
+        nameAr:
+          type: string
+        descEn:
+          type: string
+        descFr:
+          type: string
+        descAr:
+          type: string
+        city:
+          type: string
+        addressEn:
+          type: string
+        addressFr:
+          type: string
+        addressAr:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        priceFrom:
+          type: ["number", "null"]
+        priceTo:
+          type: ["number", "null"]
+        currency:
+          type: string
+        imageUrl:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        openingHours:
+          type: ["string", "null"]
+        amenities:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, nameEn, nameFr, nameAr, city, rating, reviewCount, imageUrl, status, createdAt]
+
+    CreateListingBody:
+      type: object
+      properties:
+        type:
+          type: string
+        nameEn:
+          type: string
+        nameFr:
+          type: string
+        nameAr:
+          type: string
+        descEn:
+          type: string
+        descFr:
+          type: string
+        descAr:
+          type: string
+        city:
+          type: string
+        addressEn:
+          type: string
+        addressFr:
+          type: string
+        addressAr:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        priceFrom:
+          type: ["number", "null"]
+        priceTo:
+          type: ["number", "null"]
+        currency:
+          type: string
+        imageUrl:
+          type: string
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        openingHours:
+          type: ["string", "null"]
+        amenities:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required: [type, nameEn, nameFr, nameAr, city, addressEn, lat, lng]
+
+    UpdateListingBody:
+      type: object
+      properties:
+        nameEn:
+          type: string
+        nameFr:
+          type: string
+        nameAr:
+          type: string
+        descEn:
+          type: string
+        priceFrom:
+          type: ["number", "null"]
+        priceTo:
+          type: ["number", "null"]
+        imageUrl:
+          type: string
+        phone:
+          type: ["string", "null"]
+        openingHours:
+          type: ["string", "null"]
+        amenities:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        status:
+          type: string
+
+    ListingsPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [data, total, page, totalPages]
+
+    FeaturedListings:
+      type: object
+      properties:
+        hotels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        restaurants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        attractions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        guides:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+      required: [hotels, restaurants, attractions, guides]
+
+    PlatformStats:
+      type: object
+      properties:
+        totalListings:
+          type: integer
+        totalHotels:
+          type: integer
+        totalRestaurants:
+          type: integer
+        totalAttractions:
+          type: integer
+        totalGuides:
+          type: integer
+        totalCities:
+          type: integer
+        totalReviews:
+          type: integer
+        totalBookings:
+          type: integer
+      required: [totalListings, totalHotels, totalRestaurants, totalAttractions, totalGuides, totalCities, totalReviews, totalBookings]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        listingId:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        userName:
+          type: string
+        userAvatar:
+          type: ["string", "null"]
+        rating:
+          type: number
+        comment:
+          type: string
+        helpfulCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, listingId, userName, rating, comment, helpfulCount, createdAt]
+
+    CreateReviewBody:
+      type: object
+      properties:
+        userName:
+          type: string
+        rating:
+          type: number
+        comment:
+          type: string
+      required: [userName, rating, comment]
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        listingId:
+          type: integer
+        listingName:
+          type: string
+        listingType:
+          type: string
+        listingImage:
+          type: string
+        listingCity:
+          type: string
+        userId:
+          type: ["integer", "null"]
+        userName:
+          type: string
+        userEmail:
+          type: string
+        userPhone:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: ["string", "null"]
+        guests:
+          type: integer
+        totalPrice:
+          type: ["number", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, listingId, listingName, listingType, listingImage, listingCity, userName, userEmail, userPhone, checkIn, guests, status, createdAt]
+
+    CreateBookingBody:
+      type: object
+      properties:
+        listingId:
+          type: integer
+        userName:
+          type: string
+        userEmail:
+          type: string
+        userPhone:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: ["string", "null"]
+        guests:
+          type: integer
+        notes:
+          type: ["string", "null"]
+      required: [listingId, userName, userEmail, userPhone, checkIn, guests]
+
+    UpdateBookingBody:
+      type: object
+      properties:
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    Business:
+      type: object
+      properties:
+        id:
+          type: integer
+        ownerId:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        city:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        commissionRate:
+          type: number
+        verified:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, ownerId, name, type, email, phone, city, status, commissionRate, verified, createdAt]
+
+    RegisterBusinessBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        city:
+          type: string
+        description:
+          type: string
+      required: [name, type, email, phone, city, description]
+
+    PartnerStats:
+      type: object
+      properties:
+        totalListings:
+          type: integer
+        totalBookings:
+          type: integer
+        pendingBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        avgRating:
+          type: number
+        totalReviews:
+          type: integer
+      required: [totalListings, totalBookings, pendingBookings, totalRevenue, avgRating, totalReviews]
+
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalListings:
+          type: integer
+        totalBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        pendingBusinesses:
+          type: integer
+        pendingListings:
+          type: integer
+        bookingsByStatus:
+          type: object
+          properties:
+            pending:
+              type: integer
+            confirmed:
+              type: integer
+            cancelled:
+              type: integer
+            completed:
+              type: integer
+          required: [pending, confirmed, cancelled, completed]
+        listingsByType:
+          type: object
+          properties:
+            hotel:
+              type: integer
+            restaurant:
+              type: integer
+            attraction:
+              type: integer
+            guide:
+              type: integer
+            car_rental:
+              type: integer
+            taxi:
+              type: integer
+            emergency:
+              type: integer
+          required: [hotel, restaurant, attraction, guide, car_rental, taxi, emergency]
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+      required: [totalUsers, totalListings, totalBookings, totalRevenue, pendingBusinesses, pendingListings, bookingsByStatus, listingsByType, recentBookings]
+
+    UpdateStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]

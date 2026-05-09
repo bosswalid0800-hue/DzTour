@@ -14,23 +14,46 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { WorkoutsProvider } from "@/context/WorkoutsContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { LangProvider } from "@/context/LangContext";
 
 SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      staleTime: 60 * 1000,
+    },
+  },
+});
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerBackTitle: "Back" }}>
+    <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
-        name="log"
-        options={{
-          presentation: "modal",
-          headerShown: false,
-        }}
+        name="place/[id]"
+        options={{ headerShown: true, title: "", headerBackTitle: "Back" }}
       />
+      <Stack.Screen
+        name="category/[type]"
+        options={{ headerShown: true, title: "", headerBackTitle: "Back" }}
+      />
+      <Stack.Screen
+        name="login"
+        options={{ presentation: "modal", headerShown: false }}
+      />
+      <Stack.Screen
+        name="register"
+        options={{ presentation: "modal", headerShown: false }}
+      />
+      <Stack.Screen
+        name="bookings"
+        options={{ headerShown: true, title: "My Bookings", headerBackTitle: "Back" }}
+      />
+      <Stack.Screen name="log" options={{ headerShown: false }} />
+      <Stack.Screen name="+not-found" options={{ title: "Not Found" }} />
     </Stack>
   );
 }
@@ -55,13 +78,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <WorkoutsProvider>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </WorkoutsProvider>
+          <LangProvider>
+            <AuthProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <KeyboardProvider>
+                  <RootLayoutNav />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </AuthProvider>
+          </LangProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

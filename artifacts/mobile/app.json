@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RunStart - Beginner Runner Tracker",
+    "name": "DzTour",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,12 +11,17 @@
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#f59e0b"
     },
     "ios": {
       "supportsTablet": false
     },
-    "android": {},
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#f59e0b"
+      }
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },

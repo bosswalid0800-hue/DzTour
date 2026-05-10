@@ -29,7 +29,7 @@ const CATEGORIES = [
 
 // Tipaza gallery images
 const TIPAZA_GALLERY = [
-  { img: "https://images.unsplash.com/photo-1547581849-8ddd9b6e4df0?w=900&q=85", label: "tipazaRuins", Icon: Landmark },
+  { img: `${import.meta.env.BASE_URL}tipaza-ruins.jpg`, label: "tipazaRuins", Icon: Landmark },
   { img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80", label: "tipazaBeach", Icon: Waves },
   { img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80", label: "tipazaFood", Icon: UtensilsCrossed },
   { img: "https://images.unsplash.com/photo-1518623489648-a173ef7824f3?w=600&q=80", label: "tipazaSunset", Icon: Sun },

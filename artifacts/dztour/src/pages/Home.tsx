@@ -27,9 +27,9 @@ const CATEGORIES = [
   { type: "map", href: "/map", Icon: Map, color: "from-indigo-400 to-blue-500", labelKey: "nav.map" },
 ];
 
-// Tipaza gallery images
+// Tipaza gallery images — hero photo first
 const TIPAZA_GALLERY = [
-  { img: `${import.meta.env.BASE_URL}tipaza-ruins.jpg`, label: "tipazaRuins", Icon: Landmark },
+  { img: `${import.meta.env.BASE_URL}tipaza-hero.jpg`, label: "tipazaRuins", Icon: Landmark },
   { img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80", label: "tipazaBeach", Icon: Waves },
   { img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80", label: "tipazaFood", Icon: UtensilsCrossed },
   { img: "https://images.unsplash.com/photo-1518623489648-a173ef7824f3?w=600&q=80", label: "tipazaSunset", Icon: Sun },
@@ -42,10 +42,10 @@ const FEATURED_DESTINATIONS = [
     desc: "Roman ruins by the Mediterranean — UNESCO World Heritage",
     descAr: "آثار رومانية على البحر الأبيض المتوسط — تراث عالمي لليونسكو",
     descFr: "Ruines romaines au bord de la Méditerranée — Patrimoine Mondial UNESCO",
-    img: "https://images.unsplash.com/photo-1547581849-8ddd9b6e4df0?w=900&q=85",
+    img: `${import.meta.env.BASE_URL}tipaza-hero.jpg`,
     badge: "🏛️ UNESCO",
     color: "from-blue-600 to-cyan-500",
-    href: "/search?city=Tipaza",
+    href: "/tipaza",
     large: true,
   },
   {
@@ -124,7 +124,7 @@ const HOTEL_AMENITIES = [
 const ALGERIAN_CITIES = [
   {
     name: "Tipaza", ar: "تيبازة", emoji: "🏛️", desc: "Roman ruins & beaches",
-    img: "https://images.unsplash.com/photo-1547581849-8ddd9b6e4df0?w=800&q=85",
+    img: `${import.meta.env.BASE_URL}tipaza-hero.jpg`,
     places: "12+", highlight: true, grad: "from-cyan-700 to-blue-900",
   },
   {
@@ -340,7 +340,7 @@ export default function Home() {
                 {t("home.tipaza.title")}
               </h2>
             </div>
-            <Link href="/search?city=Tipaza" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+            <Link href="/tipaza" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
               {t("home.viewAll")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
           </div>
@@ -354,7 +354,7 @@ export default function Home() {
               transition={{ duration: 0.6 }}
               className="lg:col-span-3 relative rounded-2xl overflow-hidden group cursor-pointer h-64 lg:h-full bg-gradient-to-br from-cyan-600 to-blue-800"
             >
-              <Link href="/search?city=Tipaza">
+              <Link href="/tipaza">
                 <img
                   src={TIPAZA_GALLERY[0].img}
                   alt="Tipaza Roman Ruins"
@@ -385,7 +385,7 @@ export default function Home() {
                     transition={{ duration: 0.5, delay: (i + 1) * 0.12 }}
                     className={`relative rounded-xl overflow-hidden group cursor-pointer ${i === 2 ? "hidden lg:block" : ""}`}
                   >
-                    <Link href="/search?city=Tipaza">
+                    <Link href="/tipaza">
                       <img
                         src={item.img}
                         alt={item.label}
@@ -427,7 +427,7 @@ export default function Home() {
 
           {/* Tipaza CTA buttons */}
           <div className="flex flex-wrap gap-3 mt-4">
-            <Link href="/search?city=Tipaza" className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-black text-sm transition-all shadow-lg shadow-cyan-600/25 active:scale-95">
+            <Link href="/tipaza" className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-black text-sm transition-all shadow-lg shadow-cyan-600/25 active:scale-95">
               <Landmark className="w-4 h-4" /> {t("home.tipaza.btnExplore")}
             </Link>
             <Link href="/hotels?city=Tipaza" className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-cyan-400 rounded-xl font-black text-sm transition-all active:scale-95">
@@ -730,7 +730,7 @@ export default function Home() {
           {/* Top row: Tipaza (large) + 2 small */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             {/* Tipaza — featured large city card */}
-            <Link href="/search?city=Tipaza" className="sm:col-span-2">
+            <Link href="/tipaza" className="sm:col-span-2">
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}

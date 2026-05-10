@@ -1,12 +1,44 @@
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, ExternalLink } from "lucide-react";
 
 const SOCIAL_LINKS = [
-  { icon: "𝕏", label: "Twitter", href: "#" },
-  { icon: "f", label: "Facebook", href: "#" },
-  { icon: "in", label: "Instagram", href: "#" },
-  { icon: "▶", label: "YouTube", href: "#" },
+  {
+    label: "Twitter / X",
+    href: "#",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "#",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+      </svg>
+    ),
+  },
+  {
+    label: "Instagram",
+    href: "#",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+      </svg>
+    ),
+  },
+  {
+    label: "YouTube",
+    href: "#",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Footer() {
@@ -14,9 +46,13 @@ export default function Footer() {
 
   return (
     <footer className="bg-gray-950 text-gray-400 mt-20">
-      {/* Top banner */}
-      <div className="bg-gradient-to-r from-amber-500 to-orange-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Top CTA banner */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 end-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 start-0 w-48 h-48 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 relative flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h3 className="text-white font-black text-xl mb-1">{t("footer.discover")}</h3>
             <p className="text-white/80 text-sm">{t("footer.discoverSub")}</p>
@@ -37,29 +73,54 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-900/30">
                 <svg viewBox="0 0 24 24" fill="white" className="w-6 h-6">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                 </svg>
               </div>
               <div>
-                <span className="font-black text-xl text-white">Dz<span className="text-amber-500">Tour</span></span>
-                <p className="text-xs text-gray-500 leading-none">Algeria Tourism</p>
+                <span className="font-black text-xl text-white">Dz<span className="text-amber-400">Tour</span></span>
+                <p className="text-xs text-gray-600 leading-none font-medium">Algeria Tourism</p>
               </div>
             </div>
-            <p className="text-sm text-gray-500 leading-relaxed mb-5">{t("footer.tagline")}</p>
-            <div className="flex gap-2">
+            <p className="text-sm text-gray-500 leading-relaxed mb-6">{t("footer.tagline")}</p>
+
+            {/* Social icons */}
+            <div className="flex gap-2.5">
               {SOCIAL_LINKS.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
-                  className="w-9 h-9 bg-gray-800 hover:bg-amber-500 text-gray-400 hover:text-white rounded-lg flex items-center justify-center text-sm font-bold transition-all"
+                  className="w-9 h-9 bg-gray-800/80 hover:bg-amber-500 text-gray-400 hover:text-white rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-amber-500/25 border border-gray-700/50 hover:border-amber-500"
                 >
                   {s.icon}
                 </a>
               ))}
+            </div>
+
+            {/* App store badges */}
+            <div className="mt-6 flex flex-col gap-2">
+              <p className="text-xs text-gray-600 font-medium uppercase tracking-wider mb-1">Mobile App</p>
+              <a href="#" className="flex items-center gap-2 bg-gray-800/60 hover:bg-gray-800 text-white rounded-xl px-3 py-2 border border-gray-700/50 transition-all group w-fit">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-gray-300 group-hover:text-white">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+                </svg>
+                <div>
+                  <p className="text-[9px] text-gray-400 leading-none">Download on the</p>
+                  <p className="text-xs font-bold leading-tight">App Store</p>
+                </div>
+              </a>
+              <a href="#" className="flex items-center gap-2 bg-gray-800/60 hover:bg-gray-800 text-white rounded-xl px-3 py-2 border border-gray-700/50 transition-all group w-fit">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-gray-300 group-hover:text-white">
+                  <path d="M3.18 23.8c.28.16.6.2.9.12l11.37-6.57L12.06 14l-8.88 9.8zM.54 2.1C.2 2.4 0 2.88 0 3.5v17c0 .62.2 1.1.54 1.4L.65 22 12.56 10.09v-.28L.65 2.02.54 2.1zm19.26 8.55l-2.62-1.51-3.18 3.18 3.18 3.18 2.65-1.53c.76-.43.76-1.14-.03-1.32zM4.08.22L15.45 6.8 12.06 10.2 3.18.4c.26-.18.57-.24.9-.18z" />
+                </svg>
+                <div>
+                  <p className="text-[9px] text-gray-400 leading-none">Get it on</p>
+                  <p className="text-xs font-bold leading-tight">Google Play</p>
+                </div>
+              </a>
             </div>
           </div>
 
@@ -80,8 +141,9 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-sm text-gray-500 hover:text-amber-400 transition-colors"
+                  className="text-sm text-gray-500 hover:text-amber-400 transition-colors flex items-center gap-1.5 group"
                 >
+                  <span className="w-1 h-1 rounded-full bg-gray-700 group-hover:bg-amber-500 transition-colors shrink-0" />
                   {t(link.labelKey)}
                 </Link>
               ))}
@@ -93,6 +155,7 @@ export default function Footer() {
             <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">{t("footer.destinations")}</h4>
             <div className="flex flex-col gap-3">
               {[
+                { name: "Tipaza", ar: "تيبازة" },
                 { name: "Algiers", ar: "الجزائر" },
                 { name: "Oran", ar: "وهران" },
                 { name: "Constantine", ar: "قسنطينة" },
@@ -101,11 +164,13 @@ export default function Footer() {
                 { name: "Tlemcen", ar: "تلمسان" },
                 { name: "Ghardaia", ar: "غرداية" },
                 { name: "Tamanrasset", ar: "تمنراست" },
-                { name: "Tipaza", ar: "تيبازة" },
               ].map((city) => (
                 <Link key={city.name} href={`/search?city=${city.name}`} className="flex items-center justify-between text-sm text-gray-500 hover:text-amber-400 transition-colors group">
-                  <span className="group-hover:translate-x-0.5 transition-transform">{city.name}</span>
-                  <span className="text-xs text-gray-600 group-hover:text-amber-500 transition-colors font-arabic">{city.ar}</span>
+                  <span className="group-hover:translate-x-0.5 transition-transform flex items-center gap-1.5">
+                    <span className="w-1 h-1 rounded-full bg-gray-700 group-hover:bg-amber-500 transition-colors shrink-0" />
+                    {city.name}
+                  </span>
+                  <span className="text-xs text-gray-600 group-hover:text-amber-600 transition-colors">{city.ar}</span>
                 </Link>
               ))}
             </div>
@@ -123,23 +188,46 @@ export default function Footer() {
                 { href: "/favorites", labelKey: "nav.favorites" },
                 { href: "/bookings", labelKey: "nav.myBookings" },
               ].map((link) => (
-                <Link key={link.href} href={link.href} className="text-sm text-gray-500 hover:text-amber-400 transition-colors">
+                <Link key={link.href} href={link.href} className="text-sm text-gray-500 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
+                  <span className="w-1 h-1 rounded-full bg-gray-700 group-hover:bg-amber-500 transition-colors shrink-0" />
                   {t(link.labelKey)}
                 </Link>
               ))}
             </div>
 
             <h4 className="text-xs font-black text-white uppercase tracking-widest mb-4">{t("footer.contact")}</h4>
-            <div className="flex flex-col gap-2.5 text-sm text-gray-500">
-              <a href="mailto:hello@dztour.dz" className="flex items-center gap-2 hover:text-amber-400 transition-colors">
-                <Mail className="w-4 h-4 shrink-0" /> hello@dztour.dz
+            <div className="flex flex-col gap-3 text-sm text-gray-500">
+              <a href="mailto:hello@dztour.dz" className="flex items-center gap-2.5 hover:text-amber-400 transition-colors group">
+                <div className="w-7 h-7 rounded-lg bg-gray-800 group-hover:bg-amber-500/20 flex items-center justify-center transition-colors shrink-0">
+                  <Mail className="w-3.5 h-3.5 group-hover:text-amber-400" />
+                </div>
+                hello@dztour.dz
               </a>
-              <a href="tel:+21321000000" className="flex items-center gap-2 hover:text-amber-400 transition-colors">
-                <Phone className="w-4 h-4 shrink-0" /> +213 21 000 000
+              <a href="tel:+21321000000" className="flex items-center gap-2.5 hover:text-amber-400 transition-colors group">
+                <div className="w-7 h-7 rounded-lg bg-gray-800 group-hover:bg-amber-500/20 flex items-center justify-center transition-colors shrink-0">
+                  <Phone className="w-3.5 h-3.5 group-hover:text-amber-400" />
+                </div>
+                +213 21 000 000
               </a>
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 shrink-0" /> Algiers, Algeria 🇩🇿
+              <span className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-gray-800 flex items-center justify-center shrink-0">
+                  <MapPin className="w-3.5 h-3.5" />
+                </div>
+                Algiers, Algeria 🇩🇿
               </span>
+            </div>
+
+            {/* Trust badges */}
+            <div className="mt-6 flex flex-wrap gap-2">
+              <div className="flex items-center gap-1.5 bg-gray-800/60 border border-gray-700/50 rounded-lg px-2.5 py-1.5 text-xs text-gray-400">
+                <span className="text-green-400">✓</span> Secure Payments
+              </div>
+              <div className="flex items-center gap-1.5 bg-gray-800/60 border border-gray-700/50 rounded-lg px-2.5 py-1.5 text-xs text-gray-400">
+                <span className="text-amber-400">★</span> 4.8 Rating
+              </div>
+              <div className="flex items-center gap-1.5 bg-gray-800/60 border border-gray-700/50 rounded-lg px-2.5 py-1.5 text-xs text-gray-400">
+                <ExternalLink className="w-3 h-3" /> ISO Certified
+              </div>
             </div>
           </div>
         </div>
@@ -149,14 +237,14 @@ export default function Footer() {
           <p className="text-xs text-gray-600">
             © {new Date().getFullYear()} DzTour Guide. {t("footer.rights")}.
           </p>
-          <div className="flex items-center gap-4 text-xs text-gray-600">
-            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.privacy")}</a>
-            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.terms")}</a>
-            <a href="#" className="hover:text-gray-400 transition-colors">{t("footer.cookies")}</a>
+          <div className="flex items-center gap-5 text-xs text-gray-600">
+            <a href="#" className="hover:text-amber-400 transition-colors">{t("footer.privacy")}</a>
+            <a href="#" className="hover:text-amber-400 transition-colors">{t("footer.terms")}</a>
+            <a href="#" className="hover:text-amber-400 transition-colors">{t("footer.cookies")}</a>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-gray-600">
             <span>{t("footer.madeWith")}</span>
-            <span className="text-red-500 text-sm">♥</span>
+            <span className="text-red-500 text-sm animate-pulse">♥</span>
             <span>{t("footer.forAlgeria")} 🇩🇿</span>
           </div>
         </div>

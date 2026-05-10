@@ -124,33 +124,33 @@ const HOTEL_AMENITIES = [
 const ALGERIAN_CITIES = [
   {
     name: "Tipaza", ar: "تيبازة", emoji: "🏛️", desc: "Roman ruins & beaches",
-    img: "https://images.unsplash.com/photo-1547581849-8ddd9b6e4df0?w=600&q=80",
-    places: "12+", highlight: true,
+    img: "https://images.unsplash.com/photo-1547581849-8ddd9b6e4df0?w=800&q=85",
+    places: "12+", highlight: true, grad: "from-cyan-700 to-blue-900",
   },
   {
     name: "Algiers", ar: "الجزائر", emoji: "🏙️", desc: "The vibrant capital",
     img: "https://images.unsplash.com/photo-1541654099895-d35cd5a572b3?w=600&q=80",
-    places: "38+",
+    places: "38+", grad: "from-amber-700 to-orange-900",
   },
   {
     name: "Oran", ar: "وهران", emoji: "🌊", desc: "City of two lions",
     img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
-    places: "24+",
+    places: "24+", grad: "from-teal-700 to-cyan-900",
   },
   {
     name: "Constantine", ar: "قسنطينة", emoji: "🌉", desc: "City of bridges",
     img: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=600&q=80",
-    places: "18+",
+    places: "18+", grad: "from-violet-700 to-purple-900",
   },
   {
     name: "Ghardaia", ar: "غرداية", emoji: "🕌", desc: "UNESCO M'Zab valley",
     img: "https://images.unsplash.com/photo-1530973428-5bf2db2e4d71?w=600&q=80",
-    places: "15+",
+    places: "15+", grad: "from-rose-700 to-pink-900",
   },
   {
     name: "Tamanrasset", ar: "تمنراست", emoji: "🏜️", desc: "Gateway to Sahara",
     img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
-    places: "9+",
+    places: "9+", grad: "from-yellow-700 to-amber-900",
   },
 ];
 
@@ -461,14 +461,14 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="group relative rounded-3xl overflow-hidden h-64 sm:h-80 cursor-pointer"
+                className={`group relative rounded-3xl overflow-hidden h-64 sm:h-80 cursor-pointer bg-gradient-to-br ${FEATURED_DESTINATIONS[0].color}`}
               >
                 <img
                   src={FEATURED_DESTINATIONS[0].img}
                   alt={FEATURED_DESTINATIONS[0].name}
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.2"; }}
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                 <div className="absolute top-4 start-4">
@@ -496,14 +496,14 @@ export default function Home() {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.5, delay: (i + 1) * 0.08 }}
-                    className="group relative rounded-2xl overflow-hidden h-[120px] sm:h-[148px] cursor-pointer"
+                    className={`group relative rounded-2xl overflow-hidden h-[120px] sm:h-[148px] cursor-pointer bg-gradient-to-br ${dest.color.replace("from-", "from-").replace("to-", "to-")}`}
                   >
                     <img
                       src={dest.img}
                       alt={dest.name}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.2"; }}
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                     />
                     <div className={`absolute inset-0 bg-gradient-to-br ${dest.color} opacity-50 group-hover:opacity-30 transition-opacity`} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
@@ -528,14 +528,14 @@ export default function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: (i + 3) * 0.08 }}
-                  className="group relative rounded-2xl overflow-hidden h-44 cursor-pointer"
+                  className={`group relative rounded-2xl overflow-hidden h-44 cursor-pointer bg-gradient-to-br ${dest.color}`}
                 >
                   <img
                     src={dest.img}
                     alt={dest.name}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.2"; }}
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                   />
                   <div className={`absolute inset-0 bg-gradient-to-br ${dest.color} opacity-40 group-hover:opacity-20 transition-opacity`} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
@@ -735,14 +735,14 @@ export default function Home() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5 }}
-                className="group relative rounded-3xl overflow-hidden h-56 sm:h-72 cursor-pointer"
+                className={`group relative rounded-3xl overflow-hidden h-56 sm:h-72 cursor-pointer bg-gradient-to-br ${ALGERIAN_CITIES[0].grad}`}
               >
                 <img
                   src={ALGERIAN_CITIES[0].img}
                   alt="Tipaza"
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                  onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }}
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
                 <div className="absolute top-4 start-4">
@@ -776,14 +776,14 @@ export default function Home() {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.5, delay: (i + 1) * 0.08 }}
-                    className="group relative rounded-2xl overflow-hidden h-[130px] sm:h-[132px] cursor-pointer"
+                    className={`group relative rounded-2xl overflow-hidden h-[130px] sm:h-[132px] cursor-pointer bg-gradient-to-br ${city.grad}`}
                   >
                     <img
                       src={city.img}
                       alt={city.name}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }}
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <div className="absolute bottom-0 start-0 end-0 p-4 flex items-end justify-between">
@@ -810,14 +810,14 @@ export default function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: (i + 2) * 0.07 }}
-                  className="group relative rounded-2xl overflow-hidden h-40 cursor-pointer"
+                  className={`group relative rounded-2xl overflow-hidden h-40 cursor-pointer bg-gradient-to-br ${city.grad}`}
                 >
                   <img
                     src={city.img}
                     alt={city.name}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }}
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-amber-500/10 transition-opacity duration-300" />

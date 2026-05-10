@@ -1,0 +1,138 @@
+Upgrade and redesign my DzTour tourism platform into a fully professional modern tourism website/app for Algeria.
+
+IMPORTANT:
+Remove all placeholder images, broken cards, empty sections, fake visuals, and incomplete UI elements.
+
+Replace everything with REAL HD images related to actual Algerian cities and tourist attractions.
+
+MAIN GOAL:
+DzTour must look like a premium international tourism platform similar to Airbnb + Booking + Google Travel + Visit Dubai.
+
+==================================
+DESIGN IMPROVEMENTS
+==================================
+
+Modern glassmorphism UI
+Smooth animations
+Responsive mobile + desktop design
+Rounded cards
+Luxury tourism style
+Beautiful gradients
+Better Arabic RTL support
+Add dark mode
+Add loading animations
+Add hover effects
+Fix all spacing and alignment issues
+Remove empty image placeholders
+Use professional fonts
+
+==================================
+REAL TOURISM CONTENT
+==================================
+
+Add real information and real tourist places for Algerian cities:
+
+Tipaza (main featured city)
+Roman Ruins of Tipaza (UNESCO)
+Chenoua Mountain
+Tipaza beaches
+Port Tipaza
+Archaeological Museum
+
+Algiers
+Casbah of Algiers
+Martyrs Memorial
+Jardin d’Essai
+Sidi Fredj
+Great Mosque
+
+Oran
+Santa Cruz
+Front de mer
+Wahran nightlife
+Andalusian architecture
+
+Constantine
+Sidi M’Cid Bridge
+Emir Abdelkader Mosque
+Old city
+
+Ghardaia
+M’zab Valley UNESCO
+Desert architecture
+Traditional markets
+
+Tamanrasset
+Hoggar Mountains
+Assekrem
+Sahara adventures
+
+==================================
+FOR EACH CITY ADD:
+==================================
+
+Real HD background image
+City description
+Best tourist attractions
+Hotels
+Restaurants
+Activities
+Weather info
+Ratings
+Category badges
+Interactive buttons
+Google Maps integration
+Tourism statistics
+
+==================================
+FIX CURRENT PROBLEMS
+==================================
+
+Some cards are blank → fix them
+Some images are stretched → fix ratio
+Some sections look empty → redesign them
+Improve typography
+Improve navbar
+Improve search system
+Add image lazy loading
+Optimize performance
+Add skeleton loading
+Add professional footer
+
+==================================
+NEW FEATURES
+==================================
+
+Add:
+
+Tourist attraction details page
+Hotel booking cards
+Restaurant section
+Travel agencies section
+Transport section
+User favorites
+Login/Register UI
+Partner registration system
+Admin dashboard
+Multi-language system:
+  Arabic / English / French
+
+==================================
+IMAGE RULES
+==================================
+
+Use ONLY real tourism images from Algeria.
+No AI abstract placeholders.
+Every city must have unique real visuals.
+
+==================================
+TIPAZA PRIORITY
+==================================
+
+Tipaza must become the main featured tourism destination on homepage with large hero section and beautiful Roman ruins images.
+
+==================================
+FINAL RESULT
+==================================
+
+The final DzTour platform should feel like a real startup product ready for investors and public launch.

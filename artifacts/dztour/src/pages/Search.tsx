@@ -1,29 +1,19 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { api, type ApiListing } from "@/lib/api";
-import { useApp } from "@/context/AppContext";
+import PlaceCard from "@/components/PlaceCard";
+import { Search as SearchIcon, X, SlidersHorizontal } from "lucide-react";
 
-const TYPE_GRADIENTS: Record<string, string> = {
-  attraction: "from-amber-400 to-orange-500",
-  restaurant: "from-rose-400 to-pink-500",
-  hotel: "from-blue-400 to-indigo-500",
-  airbnb: "from-pink-400 to-rose-500",
-  car_rental: "from-teal-400 to-cyan-500",
-  taxi: "from-yellow-400 to-amber-500",
-  guide: "from-emerald-400 to-teal-500",
-  emergency: "from-red-400 to-rose-500",
-};
-const TYPE_ICONS: Record<string, string> = {
+const TYPES = ["attraction", "restaurant", "hotel", "guide", "car_rental", "taxi", "airbnb", "emergency"];
+
+const TYPE_EMOJI: Record<string, string> = {
   attraction: "🏛️", restaurant: "🍽️", hotel: "🏨", car_rental: "🚗",
   taxi: "🚕", guide: "🧭", airbnb: "🏠", emergency: "🚑",
 };
-const TYPES = ["attraction", "restaurant", "hotel", "guide", "car_rental", "taxi", "airbnb", "emergency"];
 
 export default function Search() {
   const { t, i18n } = useTranslation();
-  const { isFavorite, toggleFavorite } = useApp();
   const lang = i18n.language as "en" | "fr" | "ar";
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -56,16 +46,39 @@ export default function Search() {
   const getName = (l: ApiListing) =>
     lang === "fr" ? l.nameFr : lang === "ar" ? l.nameAr : l.nameEn;
 
+  const hasFilters = query || typeFilter || cityFilter;
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-20">
-      {/* Search hero */}
-      <div className="bg-gradient-to-br from-amber-500 to-orange-600 py-12 px-4">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-3xl font-extrabold text-white mb-6 text-center">Search Algeria</h1>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-4 flex items-center gap-3">
-            <svg className="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-16">
+      {/* Hero search area */}
+      <div className="relative bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 pt-12 pb-16 px-4 overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 end-0 w-96 h-96 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 start-0 w-64 h-64 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
+        </div>
+        <div className="max-w-3xl mx-auto relative">
+          <motion.h1
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-3xl sm:text-4xl font-black text-white mb-2 text-center"
+          >
+            {t("search.title")}
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.1 }}
+            className="text-white/80 text-center text-sm mb-6"
+          >
+            {t("search.subtitle")}
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-amber-900/20 p-3 flex items-center gap-3"
+          >
+            <SearchIcon className="w-5 h-5 text-amber-500 shrink-0 ms-1" />
             <input
               autoFocus
               type="text"
@@ -75,124 +88,99 @@ export default function Search() {
               className="flex-1 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none text-base"
             />
             {query && (
-              <button onClick={() => setQuery("")} className="text-gray-400 hover:text-gray-600 transition-colors text-lg">✕</button>
+              <button
+                onClick={() => setQuery("")}
+                className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Filters */}
-        <div className="flex flex-wrap gap-3 mb-6 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+        {/* Filters card */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-4 mb-8 flex flex-wrap gap-3 items-center"
+        >
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 me-1">
+            <SlidersHorizontal className="w-4 h-4" />
+            <span className="text-sm font-semibold">{t("search.filter")}</span>
+          </div>
+
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
-            <option value="">All Types</option>
-            {TYPES.map((t) => (
-              <option key={t} value={t}>{t.replace("_", " ")}</option>
+            <option value="">{t("search.allTypes")}</option>
+            {TYPES.map((type) => (
+              <option key={type} value={type}>{TYPE_EMOJI[type]} {type.replace("_", " ")}</option>
             ))}
           </select>
+
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
-            <option value="">All Cities</option>
+            <option value="">{t("search.allCities")}</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          {(query || typeFilter || cityFilter) && (
+
+          {hasFilters && (
             <button
               onClick={() => { setQuery(""); setTypeFilter(""); setCityFilter(""); }}
-              className="px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors border border-red-100 dark:border-red-800"
             >
-              Clear All
+              <X className="w-3.5 h-3.5" />
+              {t("search.clearAll")}
             </button>
           )}
-          <span className="flex items-center text-sm text-gray-500 dark:text-gray-400 font-medium ml-auto">
+
+          <span className="ms-auto text-sm font-semibold text-gray-500 dark:text-gray-400">
             {results.length} {t("search.results")}
           </span>
-        </div>
+        </motion.div>
 
+        {/* Results grid */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-56 bg-gray-200 dark:bg-gray-800 rounded-2xl animate-pulse" />
+              <div key={i} className="h-72 bg-gray-200 dark:bg-gray-800 rounded-2xl animate-pulse" />
             ))}
           </div>
         ) : results.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t("search.noResults")}</h3>
-            <p className="text-gray-500 dark:text-gray-400">Try different keywords or remove filters</p>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-col items-center justify-center py-24 text-center"
+          >
+            <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-4xl mb-5">
+              🔍
+            </div>
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">{t("search.noResults")}</h3>
+            <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xs">
+              {t("search.noResultsHint")}
+            </p>
+            {hasFilters && (
+              <button
+                onClick={() => { setQuery(""); setTypeFilter(""); setCityFilter(""); }}
+                className="mt-5 px-5 py-2.5 bg-amber-500 text-white rounded-xl font-bold text-sm hover:bg-amber-600 transition-colors active:scale-95"
+              >
+                {t("search.clearAll")}
+              </button>
+            )}
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {results.map((listing, i) => {
-              const fav = isFavorite(listing.id);
-              return (
-                <motion.div
-                  key={listing.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i, 6) * 0.05 }}
-                  className="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-100 dark:border-gray-700"
-                >
-                  <div className="relative h-44 overflow-hidden">
-                    {listing.imageUrl ? (
-                      <img src={listing.imageUrl} alt={getName(listing)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    ) : (
-                      <div className={`absolute inset-0 bg-gradient-to-br ${TYPE_GRADIENTS[listing.type] ?? "from-gray-400 to-gray-500"}`}>
-                        <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-30">
-                          {TYPE_ICONS[listing.type]}
-                        </div>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 start-3 flex gap-1.5">
-                      <span className="text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full border border-white/30">
-                        {listing.city}
-                      </span>
-                      <span className="text-xs font-semibold bg-black/30 backdrop-blur-sm text-white px-2.5 py-1 rounded-full capitalize">
-                        {listing.type.replace("_", " ")}
-                      </span>
-                    </div>
-                    <button
-                      onClick={(e) => { e.preventDefault(); toggleFavorite(listing.id); }}
-                      className="absolute top-3 end-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center hover:bg-white/40 transition-all active:scale-90"
-                    >
-                      <svg className={`w-4 h-4 ${fav ? "fill-red-400 stroke-red-400" : "fill-none stroke-white"}`} strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-gray-900 dark:text-white text-base line-clamp-1 mb-1">
-                      {getName(listing)}
-                    </h3>
-                    <p className="text-gray-500 dark:text-gray-400 text-xs line-clamp-2 mb-3 leading-relaxed">
-                      {(listing.descEn ?? "").substring(0, 80)}...
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <svg className="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 24 24">
-                          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        </svg>
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{listing.rating.toFixed(1)}</span>
-                        <span className="text-xs text-gray-400">({listing.reviewCount})</span>
-                      </div>
-                      <Link href={`/place/${listing.id}`} className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1">
-                        {t("common.viewDetails")}
-                        <svg className="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                        </svg>
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-10">
+            {results.map((listing, i) => (
+              <PlaceCard key={listing.id} listing={listing} index={i} />
+            ))}
           </div>
         )}
       </div>

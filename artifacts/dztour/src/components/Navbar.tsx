@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useApp } from "@/context/AppContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Landmark, UtensilsCrossed, Hotel, Compass, Car, Target,
-  ShoppingBag, Map, Sun, Moon, Heart, ChevronDown, Menu, X,
+  ShoppingBag, Map, Sun, Moon, Heart, ChevronDown,
   BookOpen, Building2, Settings, LogOut,
 } from "lucide-react";
 
@@ -45,27 +45,41 @@ export default function Navbar() {
   const [langOpen, setLangOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+
+  const isHome = location === "/" || location === "";
+  const transparent = isHome && !scrolled && !menuOpen;
 
   const isActive = (href: string) => href === "/" ? location === "/" : location.startsWith(href);
   const closeAll = () => { setMenuOpen(false); setLangOpen(false); setUserOpen(false); setExploreOpen(false); };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 shadow-sm">
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      transparent
+        ? "bg-transparent border-b border-transparent"
+        : "bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-gray-100/80 dark:border-gray-800/80 shadow-sm"
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
           <Link href="/" onClick={closeAll} className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md shadow-amber-200 dark:shadow-amber-900/30">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md shadow-amber-200/50 dark:shadow-amber-900/30">
               <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5">
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
               </svg>
             </div>
             <div>
-              <span className="font-black text-lg text-gray-900 dark:text-white tracking-tight leading-none">
-                Dz<span className="text-amber-500">Tour</span>
+              <span className={`font-black text-lg tracking-tight leading-none transition-colors ${transparent ? "text-white" : "text-gray-900 dark:text-white"}`}>
+                Dz<span className="text-amber-400">Tour</span>
               </span>
-              <p className="text-[9px] text-gray-400 dark:text-gray-500 leading-none font-medium hidden sm:block">Algeria Tourism</p>
+              <p className={`text-[9px] leading-none font-medium hidden sm:block transition-colors ${transparent ? "text-white/60" : "text-gray-400 dark:text-gray-500"}`}>Algeria Tourism</p>
             </div>
           </Link>
 
@@ -73,7 +87,11 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-0.5">
             <Link
               href="/"
-              className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                isActive("/")
+                  ? transparent ? "text-amber-300" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+                  : transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+              }`}
             >
               {t("nav.home")}
             </Link>
@@ -82,7 +100,11 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={() => { setExploreOpen(!exploreOpen); setLangOpen(false); setUserOpen(false); }}
-                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${exploreOpen ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  exploreOpen
+                    ? transparent ? "text-amber-300 bg-white/10" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+                    : transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                }`}
               >
                 {t("nav.explore")}
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${exploreOpen ? "rotate-180" : ""}`} />
@@ -133,10 +155,18 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
-            <Link href="/search" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/search") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+            <Link href="/search" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+              isActive("/search")
+                ? transparent ? "text-amber-300" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600"
+                : transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            }`}>
               {t("nav.search")}
             </Link>
-            <Link href="/map" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${isActive("/map") ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+            <Link href="/map" className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+              isActive("/map")
+                ? transparent ? "text-amber-300" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600"
+                : transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            }`}>
               {t("nav.map")}
             </Link>
           </div>
@@ -147,7 +177,7 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={() => { setLangOpen(!langOpen); setExploreOpen(false); setUserOpen(false); setMenuOpen(false); }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
               >
                 <span>{LANGUAGES.find((l) => l.code === language)?.flag}</span>
                 <span className="hidden sm:block text-xs">{LANGUAGES.find((l) => l.code === language)?.label}</span>
@@ -182,18 +212,18 @@ export default function Navbar() {
             {/* Dark mode */}
             <button
               onClick={toggleDarkMode}
-              className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+              className={`p-2 rounded-lg transition-all ${transparent ? "text-white/80 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
               title="Toggle dark mode"
             >
               {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
             </button>
 
             {/* Favorites */}
-            <Link href="/favorites" className="relative p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all" title={t("nav.favorites")}>
+            <Link href="/favorites" className={`relative p-2 rounded-lg transition-all ${transparent ? "text-white/80 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`} title={t("nav.favorites")}>
               <Heart
                 className="w-5 h-5"
                 fill={favorites.size > 0 ? "#f59e0b" : "none"}
-                stroke={favorites.size > 0 ? "#f59e0b" : "currentColor"}
+                stroke={favorites.size > 0 ? (transparent ? "white" : "#f59e0b") : "currentColor"}
                 strokeWidth={2}
               />
               {favorites.size > 0 && (
@@ -204,7 +234,11 @@ export default function Navbar() {
             </Link>
 
             {/* Partner CTA (desktop) */}
-            <Link href="/join" className="hidden xl:flex items-center gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 rounded-lg text-xs font-bold transition-all border border-amber-200 dark:border-amber-800">
+            <Link href="/join" className={`hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all ${
+              transparent
+                ? "bg-white/15 hover:bg-white/25 text-white border border-white/30"
+                : "bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
+            }`}>
               <Building2 className="w-3.5 h-3.5" />
               {t("nav.partner")}
             </Link>
@@ -270,11 +304,11 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-1.5">
-                <Link href="/login" className="px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-amber-600 dark:hover:text-amber-400 text-sm font-semibold transition-colors">
+                <Link href="/login" className={`px-3 py-2 text-sm font-semibold transition-colors ${transparent ? "text-white/90 hover:text-white" : "text-gray-700 dark:text-gray-300 hover:text-amber-600 dark:hover:text-amber-400"}`}>
                   {t("nav.login")}
                 </Link>
-                <Link href="/register" className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-sm shadow-amber-200 dark:shadow-amber-900/30 active:scale-95">
-                  Sign Up
+                <Link href="/register" className={`px-4 py-2 rounded-xl text-sm font-bold transition-all active:scale-95 ${transparent ? "bg-amber-500/90 hover:bg-amber-500 text-white shadow-lg shadow-amber-900/40" : "bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-200 dark:shadow-amber-900/30"}`}>
+                  {t("nav.register")}
                 </Link>
               </div>
             )}
@@ -282,7 +316,7 @@ export default function Navbar() {
             {/* Mobile menu toggle */}
             <button
               onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); setUserOpen(false); setExploreOpen(false); }}
-              className="lg:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+              className={`lg:hidden p-2 rounded-lg transition-all ${transparent ? "text-white/90 hover:text-white hover:bg-white/10" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {menuOpen

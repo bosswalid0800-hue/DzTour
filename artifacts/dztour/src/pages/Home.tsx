@@ -53,10 +53,10 @@ const FEATURED_DESTINATIONS = [
     desc: "The vibrant capital — Casbah & Bay",
     descAr: "العاصمة النابضة — القصبة والخليج",
     descFr: "La capitale vibrante — Casbah & Baie",
-    img: "https://images.unsplash.com/photo-1541654099895-d35cd5a572b3?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}algiers-hero.jpg`,
     badge: "🏙️ Capital",
     color: "from-amber-500 to-orange-500",
-    href: "/search?city=Algiers",
+    href: "/algiers",
     large: false,
   },
   {
@@ -129,7 +129,7 @@ const ALGERIAN_CITIES = [
   },
   {
     name: "Algiers", ar: "الجزائر", emoji: "🏙️", desc: "The vibrant capital",
-    img: "https://images.unsplash.com/photo-1541654099895-d35cd5a572b3?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}algiers-hero.jpg`,
     places: "38+", grad: "from-amber-700 to-orange-900",
   },
   {

@@ -16,14 +16,14 @@ const LANGUAGES = [
 ];
 
 const EXPLORE_LINKS = [
-  { href: "/attractions", Icon: Landmark, descKey: "Historic sites & landmarks" },
-  { href: "/hotels", Icon: Hotel, descKey: "Top-rated accommodations" },
-  { href: "/restaurants", Icon: UtensilsCrossed, descKey: "Authentic Algerian cuisine" },
-  { href: "/guides", Icon: Compass, descKey: "Licensed tourist guides" },
-  { href: "/transport", Icon: Car, descKey: "Car rentals & taxis" },
-  { href: "/activities", Icon: Target, descKey: "Tours & experiences" },
-  { href: "/shops", Icon: ShoppingBag, descKey: "Local artisans & crafts" },
-  { href: "/map", Icon: Map, descKey: "Interactive map view" },
+  { href: "/attractions", Icon: Landmark, descKey: "nav.descAttractions" },
+  { href: "/hotels", Icon: Hotel, descKey: "nav.descHotels" },
+  { href: "/restaurants", Icon: UtensilsCrossed, descKey: "nav.descRestaurants" },
+  { href: "/guides", Icon: Compass, descKey: "nav.descGuides" },
+  { href: "/transport", Icon: Car, descKey: "nav.descTransport" },
+  { href: "/activities", Icon: Target, descKey: "nav.descActivities" },
+  { href: "/shops", Icon: ShoppingBag, descKey: "nav.descShops" },
+  { href: "/map", Icon: Map, descKey: "nav.descMap" },
 ];
 
 const ICON_COLORS: Record<string, string> = {
@@ -138,7 +138,7 @@ export default function Navbar() {
                               <p className={`text-xs font-bold ${isActive(link.href) ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400"} transition-colors`}>
                                 {t(`nav.${navKey}`, t(`categories.${navKey}`, navKey))}
                               </p>
-                              <p className="text-[10px] text-gray-400 leading-tight">{link.descKey}</p>
+                              <p className="text-[10px] text-gray-400 leading-tight">{t(link.descKey)}</p>
                             </div>
                           </Link>
                         );

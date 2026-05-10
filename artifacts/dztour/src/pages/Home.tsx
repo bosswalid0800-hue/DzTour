@@ -120,37 +120,43 @@ const HOTEL_AMENITIES = [
   [Wifi, Wind, Coffee],
 ];
 
-// Updated cities — Tipaza first
+// Updated cities — Tipaza first, all with dedicated page hrefs where available
 const ALGERIAN_CITIES = [
   {
     name: "Tipaza", ar: "تيبازة", emoji: "🏛️", desc: "Roman ruins & beaches",
     img: `${import.meta.env.BASE_URL}tipaza-hero.jpg`,
     places: "12+", highlight: true, grad: "from-cyan-700 to-blue-900",
+    href: "/tipaza",
   },
   {
     name: "Algiers", ar: "الجزائر", emoji: "🏙️", desc: "The vibrant capital",
     img: `${import.meta.env.BASE_URL}algiers-hero.jpg`,
     places: "38+", grad: "from-amber-700 to-orange-900",
+    href: "/algiers",
   },
   {
     name: "Oran", ar: "وهران", emoji: "🌊", desc: "City of two lions",
     img: `${import.meta.env.BASE_URL}oran-hero.jpg`,
     places: "24+", grad: "from-teal-700 to-cyan-900",
+    href: "/oran",
   },
   {
     name: "Constantine", ar: "قسنطينة", emoji: "🌉", desc: "City of bridges",
     img: `${import.meta.env.BASE_URL}constantine-hero.jpg`,
     places: "18+", grad: "from-violet-700 to-purple-900",
+    href: "/constantine",
   },
   {
     name: "Ghardaia", ar: "غرداية", emoji: "🕌", desc: "UNESCO M'Zab valley",
     img: `${import.meta.env.BASE_URL}ghardaia-hero.jpg`,
     places: "15+", grad: "from-rose-700 to-pink-900",
+    href: "/ghardaia",
   },
   {
     name: "Tamanrasset", ar: "تمنراست", emoji: "🏜️", desc: "Gateway to Sahara",
     img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
     places: "9+", grad: "from-yellow-700 to-amber-900",
+    href: "/search?city=Tamanrasset",
   },
 ];
 
@@ -277,9 +283,9 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
             {[
-              { end: 22, suffix: "+", labelKey: "home.stats.places", Icon: MapPin, color: "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" },
-              { end: 8, suffix: "", labelKey: "home.stats.cities", Icon: Building2, color: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400" },
-              { end: 1200, suffix: "+", labelKey: "home.stats.tourists", Icon: Users, color: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400" },
+              { end: 500, suffix: "+", labelKey: "home.stats.places", Icon: MapPin, color: "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400" },
+              { end: 58, suffix: "", labelKey: "home.stats.cities", Icon: Building2, color: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400" },
+              { end: 24000, suffix: "+", labelKey: "home.stats.tourists", Icon: Users, color: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400" },
               { end: 48, suffix: "★", labelKey: "home.stats.rating", Icon: Star, color: "bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400", divisor: 10 },
             ].map((s) => (
               <div key={s.labelKey} className="p-3">
@@ -445,7 +451,7 @@ export default function Home() {
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-xs font-black text-amber-600 uppercase tracking-widest mb-1">Must Visit</p>
+              <p className="text-xs font-black text-amber-600 uppercase tracking-widest mb-1">{t("home.mustVisit")}</p>
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{t("home.featured")}</h2>
             </div>
             <Link href="/attractions" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
@@ -557,7 +563,7 @@ export default function Home() {
           <section className="mb-16">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-xs font-black text-amber-600 uppercase tracking-widest mb-1">Best of Algeria</p>
+                <p className="text-xs font-black text-amber-600 uppercase tracking-widest mb-1">{t("home.bestOf")}</p>
                 <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{t("home.topPlaces")}</h2>
               </div>
               <Link href="/search" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
@@ -610,7 +616,7 @@ export default function Home() {
           <section className="mb-16">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Accommodations</p>
+                <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-1">{t("home.accommodations")}</p>
                 <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2">
                   <Hotel className="w-7 h-7 text-blue-500" />{t("home.topHotels")}
                 </h2>
@@ -719,7 +725,7 @@ export default function Home() {
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-xs font-black text-emerald-600 uppercase tracking-widest mb-1">Discover</p>
+              <p className="text-xs font-black text-emerald-600 uppercase tracking-widest mb-1">{t("home.discoverCities")}</p>
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{t("home.popularCities")}</h2>
             </div>
             <Link href="/map" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
@@ -761,7 +767,7 @@ export default function Home() {
                     </div>
                     <div className="text-end shrink-0 ms-4">
                       <p className="text-2xl font-black text-amber-400">{ALGERIAN_CITIES[0].places}</p>
-                      <p className="text-white/50 text-xs">places</p>
+                      <p className="text-white/50 text-xs">{t("home.places")}</p>
                     </div>
                   </div>
                 </div>
@@ -771,7 +777,7 @@ export default function Home() {
             {/* Algiers + Oran */}
             <div className="flex flex-col gap-4">
               {ALGERIAN_CITIES.slice(1, 3).map((city, i) => (
-                <Link key={city.name} href={`/search?city=${city.name}`}>
+                <Link key={city.name} href={city.href}>
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -793,7 +799,7 @@ export default function Home() {
                       </div>
                       <div className="text-end">
                         <p className="text-lg font-black text-amber-400">{city.places}</p>
-                        <p className="text-white/40 text-xs">places</p>
+                        <p className="text-white/40 text-xs">{t("home.places")}</p>
                       </div>
                     </div>
                   </motion.div>
@@ -805,7 +811,7 @@ export default function Home() {
           {/* Bottom row: 4 smaller cities */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {ALGERIAN_CITIES.slice(2).map((city, i) => (
-              <Link key={city.name} href={`/search?city=${city.name}`}>
+              <Link key={city.name} href={city.href}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -827,7 +833,7 @@ export default function Home() {
                     <div className="flex items-center gap-1 mt-1">
                       <MapPin className="w-3 h-3 text-amber-400" />
                       <span className="text-amber-400 text-xs font-bold">{city.places}</span>
-                      <span className="text-white/50 text-xs">places</span>
+                      <span className="text-white/50 text-xs">{t("home.places")}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -866,7 +872,7 @@ export default function Home() {
           <section className="mb-16">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-xs font-black text-rose-600 uppercase tracking-widest mb-1">Cuisine</p>
+                <p className="text-xs font-black text-rose-600 uppercase tracking-widest mb-1">{t("home.cuisine")}</p>
                 <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><UtensilsCrossed className="w-7 h-7 text-rose-500" />{t("home.topRestaurants")}</h2>
               </div>
               <Link href="/restaurants" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
@@ -886,7 +892,12 @@ export default function Home() {
                       >
                         <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br from-rose-400 to-pink-500">
                           <img
-                            src={`https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=200&q=80`}
+                            src={[
+                              "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&q=80",
+                              "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=200&q=80",
+                              "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=200&q=80",
+                              "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=200&q=80",
+                            ][i % 4]}
                             alt={getName(r)}
                             loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
@@ -917,7 +928,7 @@ export default function Home() {
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-xs font-black text-purple-600 uppercase tracking-widest mb-1">Things To Do</p>
+              <p className="text-xs font-black text-purple-600 uppercase tracking-widest mb-1">{t("home.thingsToDo")}</p>
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><Target className="w-7 h-7 text-purple-500" />{t("home.activities")}</h2>
             </div>
             <Link href="/activities" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
@@ -957,7 +968,7 @@ export default function Home() {
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-xs font-black text-pink-600 uppercase tracking-widest mb-1">Shopping</p>
+              <p className="text-xs font-black text-pink-600 uppercase tracking-widest mb-1">{t("home.shopping")}</p>
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2"><ShoppingBag className="w-7 h-7 text-pink-500" />{t("home.shops")}</h2>
             </div>
             <Link href="/shops" className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">

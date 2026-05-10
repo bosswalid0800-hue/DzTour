@@ -155,17 +155,17 @@ export default function Footer() {
             <h4 className="text-xs font-black text-white uppercase tracking-widest mb-5">{t("footer.destinations")}</h4>
             <div className="flex flex-col gap-3">
               {[
-                { name: "Tipaza", ar: "تيبازة" },
-                { name: "Algiers", ar: "الجزائر" },
-                { name: "Oran", ar: "وهران" },
-                { name: "Constantine", ar: "قسنطينة" },
-                { name: "Annaba", ar: "عنابة" },
-                { name: "Bejaia", ar: "بجاية" },
-                { name: "Tlemcen", ar: "تلمسان" },
-                { name: "Ghardaia", ar: "غرداية" },
-                { name: "Tamanrasset", ar: "تمنراست" },
+                { name: "Tipaza", ar: "تيبازة", href: "/tipaza" },
+                { name: "Algiers", ar: "الجزائر", href: "/algiers" },
+                { name: "Oran", ar: "وهران", href: "/oran" },
+                { name: "Constantine", ar: "قسنطينة", href: "/constantine" },
+                { name: "Ghardaia", ar: "غرداية", href: "/ghardaia" },
+                { name: "Annaba", ar: "عنابة", href: "/search?city=Annaba" },
+                { name: "Bejaia", ar: "بجاية", href: "/search?city=Bejaia" },
+                { name: "Tlemcen", ar: "تلمسان", href: "/search?city=Tlemcen" },
+                { name: "Tamanrasset", ar: "تمنراست", href: "/search?city=Tamanrasset" },
               ].map((city) => (
-                <Link key={city.name} href={`/search?city=${city.name}`} className="flex items-center justify-between text-sm text-gray-500 hover:text-amber-400 transition-colors group">
+                <Link key={city.name} href={city.href} className="flex items-center justify-between text-sm text-gray-500 hover:text-amber-400 transition-colors group">
                   <span className="group-hover:translate-x-0.5 transition-transform flex items-center gap-1.5">
                     <span className="w-1 h-1 rounded-full bg-gray-700 group-hover:bg-amber-500 transition-colors shrink-0" />
                     {city.name}

@@ -4,7 +4,15 @@ import en from "./locales/en";
 import fr from "./locales/fr";
 import ar from "./locales/ar";
 
-const savedLang = localStorage.getItem("dztour_lang") || "en";
+function detectLanguage(): string {
+  const saved = localStorage.getItem("dztour_lang");
+  if (saved) return saved;
+  const browser = navigator.language.split("-")[0];
+  if (["ar", "fr", "en"].includes(browser)) return browser;
+  return "en";
+}
+
+const savedLang = detectLanguage();
 
 i18n.use(initReactI18next).init({
   resources: {

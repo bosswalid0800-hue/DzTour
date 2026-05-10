@@ -64,10 +64,10 @@ const FEATURED_DESTINATIONS = [
     desc: "City of two lions — coastal gem",
     descAr: "مدينة الأسدين — جوهرة ساحلية",
     descFr: "Ville des deux lions — joyau côtier",
-    img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}oran-hero.jpg`,
     badge: "🌊 Coastal",
     color: "from-teal-500 to-cyan-500",
-    href: "/search?city=Oran",
+    href: "/oran",
     large: false,
   },
   {
@@ -134,7 +134,7 @@ const ALGERIAN_CITIES = [
   },
   {
     name: "Oran", ar: "وهران", emoji: "🌊", desc: "City of two lions",
-    img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}oran-hero.jpg`,
     places: "24+", grad: "from-teal-700 to-cyan-900",
   },
   {

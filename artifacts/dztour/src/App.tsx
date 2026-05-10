@@ -22,6 +22,7 @@ const ActivitiesPage = lazy(() => import("@/pages/ActivitiesPage"));
 const ShopsPage = lazy(() => import("@/pages/ShopsPage"));
 const JoinPartner = lazy(() => import("@/pages/JoinPartner"));
 const TipazaPage = lazy(() => import("@/pages/TipazaPage"));
+const GhardaiaPage = lazy(() => import("@/pages/GhardaiaPage"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient = new QueryClient({
@@ -73,6 +74,7 @@ function AppRouter() {
         <Route path="/activities" component={ActivitiesPage} />
         <Route path="/shops" component={ShopsPage} />
         <Route path="/tipaza" component={TipazaPage} />
+        <Route path="/ghardaia" component={GhardaiaPage} />
         <Route path="/join" component={JoinPartner} />
         <Route path="/favorites" component={Favorites} />
         <Route path="/bookings" component={Bookings} />

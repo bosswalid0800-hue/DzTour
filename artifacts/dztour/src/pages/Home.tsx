@@ -86,10 +86,10 @@ const FEATURED_DESTINATIONS = [
     desc: "UNESCO M'Zab Valley — desert oasis",
     descAr: "وادي ميزاب لليونسكو — واحة صحراوية",
     descFr: "Vallée du M'Zab — oasis du désert",
-    img: "https://images.unsplash.com/photo-1530973428-5bf2db2e4d71?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}ghardaia-hero.jpg`,
     badge: "🕌 UNESCO",
     color: "from-rose-500 to-pink-600",
-    href: "/search?city=Ghardaia",
+    href: "/ghardaia",
     large: false,
   },
   {
@@ -144,7 +144,7 @@ const ALGERIAN_CITIES = [
   },
   {
     name: "Ghardaia", ar: "غرداية", emoji: "🕌", desc: "UNESCO M'Zab valley",
-    img: "https://images.unsplash.com/photo-1530973428-5bf2db2e4d71?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}ghardaia-hero.jpg`,
     places: "15+", grad: "from-rose-700 to-pink-900",
   },
   {

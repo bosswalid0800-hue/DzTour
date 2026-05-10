@@ -75,10 +75,10 @@ const FEATURED_DESTINATIONS = [
     desc: "The city of bridges & gorges",
     descAr: "مدينة الجسور والمنحدرات",
     descFr: "La ville des ponts et des gorges",
-    img: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}constantine-hero.jpg`,
     badge: "🌉 Bridges",
     color: "from-violet-500 to-purple-600",
-    href: "/search?city=Constantine",
+    href: "/constantine",
     large: false,
   },
   {
@@ -139,7 +139,7 @@ const ALGERIAN_CITIES = [
   },
   {
     name: "Constantine", ar: "قسنطينة", emoji: "🌉", desc: "City of bridges",
-    img: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=600&q=80",
+    img: `${import.meta.env.BASE_URL}constantine-hero.jpg`,
     places: "18+", grad: "from-violet-700 to-purple-900",
   },
   {

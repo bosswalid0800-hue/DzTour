@@ -33,7 +33,7 @@ const DESTINATIONS = [
     iconBg: "bg-violet-600",
     category: "history",
     badge: "🏺 2,100+ Years Old",
-    image: "https://images.unsplash.com/photo-1551524559-8af4e6624178?w=900&q=85",
+    image: `${BASE}tombeau-chretienne.jpg`,
     hours: "09:00 – 17:00",
     name: L("Tombeau de la Chrétienne", "Tombeau de la Chrétienne", "قبر المسيحية"),
     desc: L(

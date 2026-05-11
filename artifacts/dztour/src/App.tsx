@@ -5,6 +5,7 @@ import { lazy, Suspense } from "react";
 import { AppProvider } from "@/context/AppContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/ScrollToTop";
 
 // Lazy-load all pages for code splitting & faster initial load
 const Home = lazy(() => import("@/pages/Home"));
@@ -128,6 +129,7 @@ function Layout() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+      <ScrollToTop />
       <Navbar />
       <main className="flex-1">
         <AppRouter />

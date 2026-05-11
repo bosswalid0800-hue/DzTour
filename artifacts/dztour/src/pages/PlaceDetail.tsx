@@ -52,7 +52,7 @@ export default function PlaceDetail({ id }: Props) {
   const numId = parseInt(id);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
     if (isNaN(numId)) { setNotFound(true); setLoading(false); return; }
     Promise.all([
       api.listings.get(numId),

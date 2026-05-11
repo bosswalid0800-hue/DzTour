@@ -183,11 +183,17 @@
 
 @layer base {
   * { @apply border-border; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    /* Prevent scroll position from persisting across navigations on iOS */
+    -webkit-overflow-scrolling: auto;
+  }
   body {
     @apply font-sans antialiased bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Ensure body always starts scroll from top */
+    overflow-x: hidden;
   }
 }
 

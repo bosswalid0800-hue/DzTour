@@ -683,7 +683,7 @@ export default function TipazaPage() {
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={fadeUp}
-                onClick={() => { setActiveId(beach.id); setCatFilter("beach"); document.querySelector("#destinations")?.scrollIntoView({ behavior: "smooth" }); }}
+                onClick={() => { setActiveId(beach.id); setCatFilter("beach"); document.querySelector("#destinations")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                 className="relative overflow-hidden rounded-3xl aspect-[3/4] cursor-pointer group shadow-lg"
               >
                 <img

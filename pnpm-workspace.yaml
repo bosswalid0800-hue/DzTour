@@ -43,6 +43,20 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
+  # Security vulnerability fixes (exact pins for reproducibility)
+  fast-uri: '3.1.2'
+  lodash: '4.18.1'
+  path-to-regexp: '8.4.2'
+  postcss: '8.5.14'
+  yaml: '2.8.4'
+  'minimatch>brace-expansion': '2.0.3'
+  'anymatch>picomatch': '2.3.2'
+  'micromatch>picomatch': '2.3.2'
+  'jest-util>picomatch': '4.0.4'
+  'vite>picomatch': '4.0.4'
+  'fdir>picomatch': '4.0.4'
+  '@expo/metro-config>picomatch': '4.0.4'
+  '@expo/cli>picomatch': '4.0.4'
   '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
   '@expo/ngrok-bin>@expo/ngrok-bin-darwin-arm64': '-'
   '@expo/ngrok-bin>@expo/ngrok-bin-darwin-x64': '-'

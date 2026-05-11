@@ -102,7 +102,7 @@ const DESTINATIONS = [
     iconBg: "bg-rose-600",
     category: "culture",
     badge: "🏺 Roman & Numidian Artifacts",
-    image: "https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=900&q=85",
+    image: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=900&q=85",
     hours: "09:00 – 17:00 (closed Mon)",
     name: L("Tipaza Museum", "Musée de Tipaza", "متحف تيبازة"),
     desc: L(
@@ -125,7 +125,7 @@ const DESTINATIONS = [
     iconBg: "bg-emerald-600",
     category: "nature",
     badge: "⛰️ 905m — Amazigh Culture",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=85",
+    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=85",
     hours: "Hiking: dawn to dusk",
     name: L("Mont Chenoua", "Mont Chenoua", "جبل الشنوة"),
     desc: L(
@@ -307,7 +307,7 @@ const GALLERY = [
   { src: TIPAZA_HERO, caption: "Roman Ruins & Mediterranean Sea", span: "col-span-2 row-span-2" },
   { src: TIPAZA_RUINS, caption: "Ancient Roman Theater" },
   { src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80", caption: "Chenoua Beach" },
-  { src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80", caption: "Mont Chenoua" },
+  { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", caption: "Mont Chenoua — 905m Coastal Peak" },
   { src: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80", caption: "Tipaza Harbor" },
   { src: "https://images.unsplash.com/photo-1533760881669-80db4d7b341a?w=600&q=80", caption: "Plage Bleu Crystal Water" },
   { src: "https://images.unsplash.com/photo-1551583899-d3f6258ec7c9?w=600&q=80", caption: "Sunset over the Mediterranean" },
@@ -605,6 +605,8 @@ export default function TipazaPage() {
                     alt={pick(active.name, lang)}
                     className="w-full h-full object-cover"
                     loading="lazy"
+                    decoding="async"
+                    onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=900&q=80"; }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <div className="absolute top-4 start-4">
@@ -691,6 +693,8 @@ export default function TipazaPage() {
                   alt={pick(beach.name, lang)}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   loading="lazy"
+                  decoding="async"
+                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute inset-0 p-4 flex flex-col justify-end">
@@ -742,6 +746,8 @@ export default function TipazaPage() {
                   alt={act.nameEn}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   loading="lazy"
+                  decoding="async"
+                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1551632811-561732d1e306?w=500&q=80"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-0 p-3 flex flex-col justify-end">
@@ -794,6 +800,8 @@ export default function TipazaPage() {
                   alt={photo.caption}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
+                  decoding="async"
+                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute bottom-0 start-0 end-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">

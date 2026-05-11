@@ -117,7 +117,7 @@ const ATTRACTIONS = [
     descFr: "La Grande Mosquée de Ghardaïa est le monument le plus emblématique de la vallée — son minaret pyramidal à gradins est le symbole de l'architecture du M'Zab.",
     descAr: "الجامع الكبير في غرداية هو المعلم الأكثر شهرة في الوادي — مئذنته الهرمية المدرجة هي رمز عمارة وادي مزاب وقد ألهمت المعماريين في جميع أنحاء العالم بما فيهم لو كوربوزيه.",
     badge: "🕌 Ibadi Pyramidal Minaret",
-    image: "https://images.unsplash.com/photo-1591642822879-2d25d2c1ccfb?w=800&q=85",
+    image: "https://images.unsplash.com/photo-1519817650390-64a93db51149?w=800&q=85",
     hours: "Open for prayers (exterior anytime)",
     tip: "Non-Muslims may view the exterior — the best view is from the hilltop across the valley",
   },

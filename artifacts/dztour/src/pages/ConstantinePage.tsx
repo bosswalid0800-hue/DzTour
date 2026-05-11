@@ -81,7 +81,7 @@ const ATTRACTIONS = [
     descFr: "L'une des plus grandes et plus belles mosquées d'Algérie — une œuvre monumentale d'architecture islamique contemporaine inaugurée en 1994. Ses deux minarets à 107 mètres dominent le skyline de Constantine.",
     descAr: "من أكبر وأجمل المساجد في الجزائر — عمل معماري إسلامي معاصر افتُتح عام 1994. مئذنتاه الشاهقتان على ارتفاع 107 أمتار تهيمنان على أفق قسنطينة. الجامعة الإسلامية المجاورة هي من أبرز مؤسسات الدراسات القرآنية والفقهية في شمال أفريقيا.",
     badge: "🕌 107m Twin Minarets — Est. 1994",
-    image: "https://images.unsplash.com/photo-1591642822879-2d25d2c1ccfb?w=800&q=85",
+    image: "https://images.unsplash.com/photo-1519817650390-64a93db51149?w=800&q=85",
     hours: "Open for prayers (exterior anytime)",
     tip: "View the twin minarets from the Place des Martyrs at night when they are lit up — the reflection in the fountain pool is stunning",
   },
@@ -117,7 +117,7 @@ const ATTRACTIONS = [
     descFr: "L'âme historique de Constantine — un labyrinthe de ruelles ottomanes, d'ateliers de chaudronnerie, d'ateliers de broderie et de cafés où les mélodies envoûtantes de la musique andalouse Malouf flottent de chaque porte.",
     descAr: "روح قسنطينة التاريخية — متاهة من الأزقة العثمانية وورش النحاسين وأتيليهات التطريز والمقاهي حيث تتسرب ألحان الموسيقى الأندلسية المالوف من كل باب. عند حدودها يقف جسر القنطرة الذي بناه الرومان قبل 2000 عام. قسنطينة عاصمة الثقافة العربية 2015.",
     badge: "🎵 Malouf Music Capital — Arab Culture 2015",
-    image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800&q=85",
+    image: "https://images.unsplash.com/photo-1569778794888-0fad2c8bdab0?w=800&q=85",
     hours: "Medina: daily / El Kantara: always open",
     tip: "Ask a local to take you to a Malouf music café in the old medina — this ancient Andalusian musical tradition is only preserved in Constantine and a handful of other Algerian cities",
   },
@@ -166,7 +166,7 @@ export default function ConstantinePage() {
   const attrDesc = lang === "fr" ? active.descFr : lang === "ar" ? active.descAr : active.descEn;
 
   const heroSrc = heroError
-    ? "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1600&q=90"
+    ? "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=1600&q=90"
     : CONSTANTINE_HERO;
 
   return (
@@ -386,7 +386,7 @@ export default function ConstantinePage() {
               { src: CONSTANTINE_HERO, caption: "Constantine — City of Suspended Bridges" },
               { src: "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=600&q=80", caption: "Sidi M'Cid Bridge — 175m above the gorge" },
               { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", caption: "Rhumel Gorge — Natural Wonder" },
-              { src: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=600&q=80", caption: "Ottoman Medina & El Kantara Bridge" },
+              { src: "https://images.unsplash.com/photo-1569778794888-0fad2c8bdab0?w=600&q=80", caption: "Ottoman Medina & El Kantara Bridge" },
             ].map((photo, i) => (
               <motion.div
                 key={i}
@@ -402,7 +402,7 @@ export default function ConstantinePage() {
                   alt={photo.caption}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   loading="lazy"
-                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=600&q=80"; }}
+                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=600&q=80"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity">
                   <p className="absolute bottom-2 start-2 end-2 text-white text-xs font-bold">{photo.caption}</p>
@@ -540,7 +540,7 @@ export default function ConstantinePage() {
                   alt="Constantine — City of Bridges"
                   className="w-full h-full object-cover"
                   loading="lazy"
-                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800&q=85"; }}
+                  onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=800&q=85"; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 <div className="absolute bottom-4 start-4 end-4">
@@ -576,7 +576,7 @@ export default function ConstantinePage() {
             src={CONSTANTINE_HERO}
             alt="Constantine"
             className="w-full h-full object-cover"
-            onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1600&q=80"; }}
+            onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=1600&q=80"; }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/50" />
         </div>
@@ -616,7 +616,7 @@ function ListingCard({ listing, name, index }: { listing: ApiListing; name: stri
 
   const imgSrc = listing.imageUrl && !listing.imageUrl.startsWith("/dztour/images/")
     ? listing.imageUrl
-    : "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=400&q=75";
+    : "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&q=75";
 
   return (
     <motion.div custom={index} initial="hidden" whileInView="visible" viewport={{ once: true }}

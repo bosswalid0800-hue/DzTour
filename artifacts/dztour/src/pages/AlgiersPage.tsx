@@ -99,7 +99,7 @@ const ATTRACTIONS = [
     descFr: "Une basilique byzantino-européenne construite en 1872, perchée dramatiquement sur une falaise au-dessus de la Méditerranée avec une vue imprenable sur la baie d'Alger.",
     descAr: "كاتدرائية بيزنطية-أوروبية بُنيت عام 1872، تقع فوق منحدر يطل على البحر المتوسط. تتميز بفسيفساء مذهلة للعذراء السوداء. رمز جميل للتراث المتعدد الثقافات في الجزائر.",
     badge: "⛪ Byzantine Basilica — 1872",
-    image: "https://images.unsplash.com/photo-1548013146-72479768bada?w=800&q=85",
+    image: "https://images.unsplash.com/photo-1545461893-1a8d5cbdce67?w=800&q=85",
     hours: "08:00 – 17:00",
     tip: "Accessible via the Algiers cable car (téléphérique) for a spectacular approach over the bay — combine with a visit to the nearby Bouzaréah quarter",
   },

@@ -1,0 +1,222 @@
+Completely redesign, optimize and upgrade my DZ TOUR platform into a professional premium Algerian tourism website and future mobile app inspired by Airbnb, Booking and Tripadvisor.
+
+PROJECT NAME:
+DZ TOUR
+
+FOUNDER:
+Khaled Walid Salmi
+
+OFFICIAL CONTACT:
+Phone & WhatsApp: 0557303447
+Email: dztour.algeria@gmail.com
+
+MAIN GOAL:
+Transform the current prototype into a modern professional tourism startup platform ready for users, partners, investors and future Android/iPhone app conversion.
+
+IMPORTANT:
+
+- Keep all existing features functional
+- Fix all broken layouts and missing sections
+- Replace all empty or low-quality images
+- Improve everything visually and technically
+- Make the platform responsive and mobile friendly
+- Organize the entire project professionally
+
+DESIGN STYLE:
+
+- Luxury tourism design
+- Modern UI/UX
+- Responsive on all devices
+- Smooth animations and transitions
+- Beautiful typography
+- Modern tourism color palette
+- Glassmorphism cards
+- Dark mode and light mode
+- Premium hero sections
+- Modern navbar and footer
+- Professional spacing and alignment
+- High-end startup appearance
+
+LANGUAGES:
+Support:
+
+- Arabic RTL
+- French
+- English
+
+HOMEPAGE:
+Create a professional homepage including:
+
+- Fullscreen hero section/video
+- Powerful tourism search bar
+- Featured destinations
+- Popular Algerian cities
+- Hotels section
+- Restaurants section
+- Beaches section
+- Historical monuments
+- Tourism categories
+- Testimonials
+- Statistics section
+- Interactive maps
+- Tourism gallery slider
+- Recommended places
+- Modern CTA sections
+
+TIPAZA TOURISM PAGE:
+Create a complete professional tourism page for Tipaza, Algeria.
+
+Include REAL places:
+
+- Tombeau de la Chrétienne
+- Roman Ruins of Tipaza
+- Chenoua Mountain
+- Tipaza Port
+- Famous beaches
+- Resorts
+- Forests
+- Family tourism places
+
+Add:
+
+- Real HD tourism images
+- Tourism descriptions
+- Maps integration
+- Ratings
+- Nearby places
+- Tourist information
+- Visiting recommendations
+
+HOTELS SYSTEM:
+Create premium hotel cards including:
+
+- Real hotel images
+- Ratings
+- Price range
+- Phone numbers
+- Maps locations
+- Booking buttons
+- Hotel descriptions
+- Gallery slider
+
+RESTAURANTS SYSTEM:
+Create professional restaurant cards including:
+
+- Real food images
+- Ratings
+- Phone numbers
+- Opening hours
+- Cuisine types
+- Maps integration
+- Gallery slider
+
+SEARCH SYSTEM:
+Upgrade search page completely:
+
+- Filters
+- Categories
+- Better search UI
+- Real tourism cards
+- Interactive maps
+- Responsive design
+- Better mobile experience
+
+CONTACT & ABOUT:
+Add professional About and Contact pages.
+
+Founder:
+Khaled Walid Salmi
+
+Add:
+
+- WhatsApp button
+- Click-to-call phone button
+- Email contact button
+- Floating WhatsApp button on mobile
+- Social media placeholders
+- Business inquiry form
+- Professional footer
+- Tourism quick links
+- Terms & Privacy pages
+
+ABOUT TEXT:
+“DZ TOUR is a modern Algerian tourism platform created by Khaled Walid Salmi to promote tourism, hotels, restaurants and tourist destinations across Algeria.”
+
+PARTNER & SUBSCRIPTION SYSTEM:
+Create a complete partner registration system for:
+
+- Hotels
+- Restaurants
+- Shops
+- Tourist services
+- Transportation services
+
+Add:
+
+- Monthly subscription plans
+- Premium partner plans
+- Featured listings
+- Partner registration forms
+- Business dashboards
+- Subscription management
+
+PAYMENT SYSTEM:
+Add a modern electronic payment system structure.
+
+Include:
+
+- BaridiMob payment support structure
+- CCP payment structure
+- QR code payment placeholder
+- Subscription payment pages
+- Payment confirmation forms
+- Future online payment gateway preparation
+- Secure billing system
+- Partner payment management
+
+IMPORTANT:
+Do NOT display sensitive banking details publicly.
+Create secure payment request and payment confirmation systems managed by admin dashboard.
+
+ADMIN DASHBOARD:
+Prepare advanced admin dashboard structure with:
+
+- Hotels management
+- Restaurants management
+- Tourism places management
+- Users management
+- Partner subscriptions
+- Analytics
+- Payments management
+- Content management
+
+TECHNICAL IMPROVEMENTS:
+
+- Faster loading speed
+- SEO optimization
+- Clean code structure
+- Better routing
+- Error handling
+- Lazy loading images
+- Better performance
+- Mobile optimization
+- Accessibility improvements
+
+IMAGES:
+Replace all missing or low-quality images with real HD Algerian tourism images.
+
+FIX ALL CURRENT PROBLEMS:
+
+- Improve homepage professionalism
+- Improve mobile responsiveness
+- Fix empty sections
+- Fix image problems
+- Improve navigation
+- Improve search experience
+- Improve overall UI consistency
+- Improve spacing and typography
+- Improve visual hierarchy
+- Add premium tourism feel across entire website
+
+FINAL GOAL:
+Make DZ TOUR look like a real modern tourism startup platform ready for real users, tourism businesses, investors and future expansion across Algeria.

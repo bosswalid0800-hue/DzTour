@@ -6,6 +6,7 @@ import reviewsRouter from "./reviews.js";
 import bookingsRouter from "./bookings.js";
 import favoritesRouter from "./favorites.js";
 import businessesRouter from "./businesses.js";
+import paymentsRouter from "./payments.js";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(reviewsRouter);
 router.use(bookingsRouter);
 router.use(favoritesRouter);
 router.use(businessesRouter);
+router.use(paymentsRouter);
 
 export default router;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { useApp } from "@/context/AppContext";
-import { api, type ApiListing, type ApiBooking } from "@/lib/api";
+import { api, type ApiListing, type ApiBooking, type ApiPayment } from "@/lib/api";
 
 const STATUS_COLORS: Record<string, string> = {
   active: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -11,7 +11,20 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
 };
 
-type Tab = "overview" | "listings" | "bookings" | "users";
+type Tab = "overview" | "listings" | "bookings" | "users" | "payments";
+
+const PAYMENT_STATUS_COLORS: Record<string, string> = {
+  pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  confirmed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  rejected: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
+};
+
+const METHOD_LABELS: Record<string, string> = {
+  baridimob: "BaridiMob",
+  ccp: "CCP",
+  edahabia: "Edahabia",
+  bank_transfer: "Bank Transfer",
+};
 
 export default function AdminDashboard() {
   const { user, token } = useApp();
@@ -21,8 +34,10 @@ export default function AdminDashboard() {
   const [listings, setListings] = useState<ApiListing[]>([]);
   const [bookings, setBookings] = useState<ApiBooking[]>([]);
   const [users, setUsers] = useState<any[]>([]);
+  const [payments, setPayments] = useState<ApiPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<number | null>(null);
+  const [updatingPayment, setUpdatingPayment] = useState<number | null>(null);
 
   useEffect(() => {
     if (!token) { navigate("/login"); return; }
@@ -36,11 +51,13 @@ export default function AdminDashboard() {
       api.admin.listings(),
       api.admin.bookings(),
       api.admin.users(),
-    ]).then(([s, l, b, u]) => {
+      api.admin.payments(),
+    ]).then(([s, l, b, u, p]) => {
       setStats(s);
       setListings(l);
       setBookings(b);
       setUsers(u as any[]);
+      setPayments(p);
     }).catch(() => {}).finally(() => setLoading(false));
   }, [token, user]);
 
@@ -51,6 +68,15 @@ export default function AdminDashboard() {
       setListings((prev) => prev.map((l) => l.id === id ? updated : l));
     } catch {}
     setUpdating(null);
+  };
+
+  const updatePaymentStatus = async (id: number, status: string) => {
+    setUpdatingPayment(id);
+    try {
+      const updated = await api.admin.updatePayment(id, status);
+      setPayments((prev) => prev.map((p) => p.id === id ? updated : p));
+    } catch {}
+    setUpdatingPayment(null);
   };
 
   if (loading || !user) return (
@@ -68,11 +94,13 @@ export default function AdminDashboard() {
     { label: "Revenue (DZD)", value: (stats?.totalRevenue ?? 0).toLocaleString(), icon: "💰", color: "from-purple-400 to-pink-500" },
   ];
 
-  const TABS: { id: Tab; label: string; icon: string }[] = [
+  const pendingPayments = payments.filter((p) => p.status === "pending").length;
+  const TABS: { id: Tab; label: string; icon: string; badge?: number }[] = [
     { id: "overview", label: "Overview", icon: "📊" },
     { id: "listings", label: "Listings", icon: "📍" },
     { id: "bookings", label: "Bookings", icon: "📋" },
     { id: "users", label: "Users", icon: "👥" },
+    { id: "payments", label: "Payments", icon: "💳", badge: pendingPayments },
   ];
 
   return (
@@ -86,12 +114,12 @@ export default function AdminDashboard() {
         </div>
 
         {/* Tab Bar */}
-        <div className="flex gap-2 mb-8 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 w-fit">
+        <div className="flex gap-2 mb-8 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 w-fit flex-wrap">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+              className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 tab === t.id
                   ? "bg-amber-500 text-white shadow-md"
                   : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
@@ -99,6 +127,11 @@ export default function AdminDashboard() {
             >
               <span>{t.icon}</span>
               {t.label}
+              {t.badge != null && t.badge > 0 && (
+                <span className="absolute -top-1 -end-1 w-4 h-4 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">
+                  {t.badge}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -255,6 +288,62 @@ export default function AdminDashboard() {
                   } capitalize`}>{u.role}</span>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "payments" && (
+          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+            <div className="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+              <h3 className="font-bold text-gray-900 dark:text-white">All Payments ({payments.length})</h3>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="font-semibold text-amber-600">{pendingPayments} pending</span>
+                <span className="text-gray-400">•</span>
+                <span className="text-green-600 font-semibold">{payments.filter(p => p.status === "confirmed").length} confirmed</span>
+              </div>
+            </div>
+            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+              {payments.map((p) => (
+                <div key={p.id} className="p-4 flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="font-semibold text-gray-900 dark:text-white text-sm truncate">{p.name}</p>
+                      <span className="text-xs text-gray-400 shrink-0">{p.email}</span>
+                    </div>
+                    <p className="text-xs text-gray-500 mb-1">
+                      {p.planName} • {METHOD_LABELS[p.method] ?? p.method}
+                    </p>
+                    <p className="text-xs font-mono text-gray-400">Ref: {p.transactionRef}</p>
+                    {p.notes && <p className="text-xs text-gray-400 mt-1 italic truncate">{p.notes}</p>}
+                    <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">{new Date(p.createdAt).toLocaleString()}</p>
+                  </div>
+                  <div className="text-right shrink-0 flex flex-col items-end gap-2">
+                    <p className="font-black text-sm text-gray-900 dark:text-white">{p.amount.toLocaleString()} {p.currency}</p>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${PAYMENT_STATUS_COLORS[p.status]}`}>{p.status}</span>
+                    {p.status === "pending" && (
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => updatePaymentStatus(p.id, "confirmed")}
+                          disabled={updatingPayment === p.id}
+                          className="text-[10px] font-black px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all disabled:opacity-50"
+                        >
+                          ✓ Confirm
+                        </button>
+                        <button
+                          onClick={() => updatePaymentStatus(p.id, "rejected")}
+                          disabled={updatingPayment === p.id}
+                          className="text-[10px] font-black px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-all disabled:opacity-50"
+                        >
+                          ✗ Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {payments.length === 0 && (
+                <div className="p-12 text-center text-gray-400">No payments yet</div>
+              )}
             </div>
           </div>
         )}

@@ -184,6 +184,7 @@ export default function Footer() {
                 { href: "/about", label: "About DzTour", Icon: Info },
                 { href: "/contact", label: "Contact Us", Icon: MessageSquare },
                 { href: "/pricing", label: "Partner Pricing", Icon: Tag },
+                { href: "/payment", label: "Pay Subscription", Icon: Tag },
                 { href: "/join", labelKey: "nav.becomePartner", Icon: ExternalLink },
                 { href: "/search", labelKey: "nav.search", Icon: ExternalLink },
                 { href: "/bookings", labelKey: "nav.myBookings", Icon: ExternalLink },

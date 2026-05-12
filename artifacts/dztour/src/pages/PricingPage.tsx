@@ -193,15 +193,13 @@ export default function PricingPage() {
                     Get Started Free
                   </Link>
                 ) : (
-                  <a
-                    href="https://wa.me/213557303447?text=Hello%2C%20I%20want%20to%20subscribe%20to%20the%20DzTour%20"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/payment?plan=${plan.id}`}
                     className={`flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all active:scale-95 ${plan.btn}`}
                   >
                     <Zap className="w-4 h-4" />
-                    Subscribe via WhatsApp
-                  </a>
+                    Subscribe Now
+                  </Link>
                 )}
               </div>
             </motion.div>

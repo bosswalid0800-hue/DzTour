@@ -32,6 +32,7 @@ const ContactPage = lazy(() => import("@/pages/ContactPage"));
 const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
+const PaymentPage = lazy(() => import("@/pages/PaymentPage"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient = new QueryClient({
@@ -114,6 +115,7 @@ function AppRouter() {
         <Route path="/pricing" component={PricingPage} />
         <Route path="/terms" component={TermsPage} />
         <Route path="/privacy" component={PrivacyPage} />
+        <Route path="/payment" component={PaymentPage} />
         <Route path="/place/:id">
           {(params) => <PlaceDetail id={params.id} />}
         </Route>

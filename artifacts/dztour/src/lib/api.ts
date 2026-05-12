@@ -162,5 +162,33 @@ export const api = {
     bookings: () => request<ApiBooking[]>("/admin/bookings"),
     businesses: () => request<unknown[]>("/admin/businesses"),
     users: () => request<unknown[]>("/admin/users"),
+    payments: () => request<ApiPayment[]>("/admin/payments"),
+    updatePayment: (id: number, status: string, adminNote?: string) =>
+      request<ApiPayment>(`/admin/payments/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, adminNote }),
+      }),
+  },
+  payments: {
+    submit: (data: Record<string, unknown>) =>
+      request<ApiPayment>("/payments", { method: "POST", body: JSON.stringify(data) }),
+    list: () => request<ApiPayment[]>("/payments"),
   },
 };
+
+export interface ApiPayment {
+  id: number;
+  userId?: number | null;
+  name: string;
+  email: string;
+  planId: string;
+  planName: string;
+  amount: number;
+  currency: string;
+  method: string;
+  transactionRef: string;
+  status: "pending" | "confirmed" | "rejected";
+  notes?: string | null;
+  adminNote?: string | null;
+  createdAt: string;
+}

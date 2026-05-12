@@ -1,0 +1,113 @@
+Upgrade the DZ TOUR payment system with a professional modern payment section.
+
+Create secure pages:
+- Payments
+- Subscription Payments
+- Partner Payments
+
+Add multilingual support:
+- Arabic
+- English
+- French
+
+====================================
+LOCAL PAYMENTS - ALGERIA
+====================================
+
+Payment Method:
+BaridiMob / CCP / Edahabia
+
+CCP Account Number:
+00799999001665951150
+
+Add:
+- BaridiMob icon
+- Edahabia support badge
+- Copy account button
+- QR payment placeholder
+- WhatsApp assistance button
+- Fast local payment section
+
+Display message:
+"After payment, upload the receipt screenshot for confirmation."
+
+====================================
+INTERNATIONAL BANK TRANSFER
+====================================
+
+Account Holder:
+Khaled walid salmi
+
+Bank Name:
+Clear Junction Limited
+
+Account Number:
+40301601
+
+IBAN:
+GB41CLJU04130740301601
+
+SWIFT/BIC:
+CLJUGB21XXX
+
+Sort Code:
+041307
+
+Bank Address:
+4th Floor Imperial House,
+15 Kingsway,
+London,
+United Kingdom,
+WC2B 6UN
+
+Currency:
+EUR
+
+Add:
+- Copy buttons
+- International transfer card
+- Modern banking UI
+- Secure transfer badge
+
+====================================
+PAYMENT FEATURES
+====================================
+
+- Upload payment receipt
+- Transaction reference field
+- Pending / Confirmed status
+- Admin payment management dashboard
+- Automatic email notification
+- Mobile responsive design
+- Smooth animations
+- Professional travel platform style
+- Dark / Light mode
+- Partner subscription payments
+
+====================================
+SECURITY FEATURES
+====================================
+
+- HTTPS secure payment pages
+- Protected uploads
+- Form validation
+- Anti-spam system
+- Secure database storage
+- Hide sensitive payment data from APIs
+
+====================================
+DESIGN STYLE
+====================================
+
+Create a premium modern tourism payment experience inspired by Booking.com and Airbnb.
+
+Use:
+- Luxury payment cards
+- Glassmorphism effects
+- Elegant buttons
+- Banking icons
+- Clean typography
+- Professional spacing
+- Responsive modern layout
+
+Integrate everything fully inside the DZ TOUR platform.

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { getSupabase } from "../lib/supabase.js";
+import { getSupabase, getSupabaseAdmin } from "../lib/supabase.js";
 import { requireAuth } from "../middlewares/auth.js";
 
 const router: IRouter = Router();

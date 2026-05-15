@@ -8,8 +8,11 @@ export function getSupabase(): SupabaseClient | null {
   if (_initialised) return _client;
   _initialised = true;
 
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_KEY?.trim();
+  // Strip accidental "KEY=value" prefix that can appear when users copy-paste .env lines
+  const rawUrl = process.env.SUPABASE_URL?.trim() ?? "";
+  const rawKey = process.env.SUPABASE_KEY?.trim() ?? "";
+  const url = rawUrl.includes("=") ? rawUrl.split("=").slice(1).join("=") : rawUrl;
+  const key = rawKey.includes("=") ? rawKey.split("=").slice(1).join("=") : rawKey;
 
   if (!url || !key) {
     logger.warn("SUPABASE_URL or SUPABASE_KEY not set — Supabase features disabled");

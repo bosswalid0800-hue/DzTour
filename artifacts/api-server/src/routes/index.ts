@@ -7,6 +7,7 @@ import bookingsRouter from "./bookings.js";
 import favoritesRouter from "./favorites.js";
 import businessesRouter from "./businesses.js";
 import paymentsRouter from "./payments.js";
+import supabasePlacesRouter from "./supabase-places.js";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(bookingsRouter);
 router.use(favoritesRouter);
 router.use(businessesRouter);
 router.use(paymentsRouter);
+router.use(supabasePlacesRouter);
 
 export default router;

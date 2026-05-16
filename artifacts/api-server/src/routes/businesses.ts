@@ -13,15 +13,18 @@ router.post("/businesses/register", requireAuth, async (req: any, res: any): Pro
     return;
   }
   const d = parsed.data;
+  const { nameEn, nameFr, nameAr, descEn, website } = req.body as {
+    nameEn?: string; nameFr?: string; nameAr?: string; descEn?: string; website?: string;
+  };
   const [business] = await db.insert(businessesTable).values({
     ownerId: req.auth!.userId,
-    nameEn: d.nameEn,
-    nameFr: d.nameFr,
-    nameAr: d.nameAr,
-    descEn: d.descEn,
+    nameEn: nameEn ?? d.name,
+    nameFr: nameFr ?? d.name,
+    nameAr: nameAr ?? d.name,
+    descEn: descEn ?? d.description,
     phone: d.phone,
     email: d.email,
-    website: d.website,
+    website: website,
     status: "pending",
   }).returning();
   res.status(201).json({

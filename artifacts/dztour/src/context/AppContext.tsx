@@ -13,7 +13,7 @@ interface AppContextValue {
   user: ApiUser | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string, role?: string) => Promise<void>;
+  register: (name: string, email: string, password: string, role?: string, partnerData?: Record<string, string>) => Promise<void>;
   logout: () => void;
 }
 
@@ -86,8 +86,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const register = async (name: string, email: string, password: string, role = "user") => {
-    const data = await api.auth.register(name, email, password, role);
+  const register = async (name: string, email: string, password: string, role = "user", partnerData?: Record<string, string>) => {
+    const data = await api.auth.register(name, email, password, role, partnerData);
     localStorage.setItem("dztour_token", data.token);
     localStorage.setItem("dztour_user", JSON.stringify(data.user));
     setToken(data.token);

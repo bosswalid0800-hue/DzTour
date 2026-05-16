@@ -3,7 +3,10 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/context/AppContext";
 import { api } from "@/lib/api";
-import { Upload, CheckCircle2, ChevronRight, ChevronLeft, Building2, Phone, MapPin, FileText, Star } from "lucide-react";
+import {
+  Upload, CheckCircle2, ChevronRight, ChevronLeft,
+  Building2, Phone, MapPin, FileText, Star, AlertCircle,
+} from "lucide-react";
 
 const CATEGORIES = [
   { value: "Hotel", label: "Hotel", icon: "🏨" },
@@ -19,10 +22,11 @@ const CATEGORIES = [
 ];
 
 const ALGERIAN_CITIES = [
-  "Algiers","Oran","Constantine","Annaba","Blida","Batna","Sétif","Sidi Bel Abbès",
-  "Biskra","Tébessa","El Oued","Skikda","Béjaïa","Tiaret","Tlemcen","Ouargla",
-  "Béchar","Mostaganem","Bordj Bou Arréridj","Chlef","Médéa","Tizi Ouzou",
-  "Jijel","Laghouat","Ghardaïa","Tamanrasset","Djanet","Other"
+  "Algiers", "Oran", "Constantine", "Annaba", "Blida", "Batna", "Sétif",
+  "Sidi Bel Abbès", "Biskra", "Tébessa", "El Oued", "Skikda", "Béjaïa",
+  "Tiaret", "Tlemcen", "Ouargla", "Béchar", "Mostaganem", "Bordj Bou Arréridj",
+  "Chlef", "Médéa", "Tizi Ouzou", "Jijel", "Laghouat", "Ghardaïa",
+  "Tamanrasset", "Djanet", "Other",
 ];
 
 export default function PartnerSignup() {
@@ -36,10 +40,7 @@ export default function PartnerSignup() {
   const [uploadedLogoUrl, setUploadedLogoUrl] = useState("");
   const logoInputRef = useRef<HTMLInputElement>(null);
 
-  // Step 1: Account
   const [account, setAccount] = useState({ name: "", email: "", password: "", confirm: "" });
-
-  // Step 2: Business profile
   const [biz, setBiz] = useState({
     business_name: "", category: "", phone: "", whatsapp: "",
     city: "", address: "", description: "",
@@ -55,7 +56,7 @@ export default function PartnerSignup() {
       const result = await api.sb.upload(file, "logos");
       setUploadedLogoUrl(result.url);
     } catch {
-      setError("Logo upload failed. You can continue without it.");
+      setError("Logo upload failed — you can continue without it.");
     } finally {
       setUploadingLogo(false);
     }
@@ -64,7 +65,8 @@ export default function PartnerSignup() {
   const handleStep1 = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!account.name || !account.email || !account.password) { setError("Please fill all required fields"); return; }
+    if (!account.name.trim()) { setError("Full name is required"); return; }
+    if (!account.email.trim()) { setError("Email address is required"); return; }
     if (account.password.length < 8) { setError("Password must be at least 8 characters"); return; }
     if (account.password !== account.confirm) { setError("Passwords do not match"); return; }
     setStep(2);
@@ -73,32 +75,34 @@ export default function PartnerSignup() {
   const handleStep2 = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!biz.business_name) { setError("Business name is required"); return; }
+    if (!biz.business_name.trim()) { setError("Business name is required"); return; }
     if (!biz.category) { setError("Please select a business category"); return; }
-    if (!biz.phone) { setError("Phone number is required"); return; }
+    if (!biz.phone.trim()) { setError("Phone number is required"); return; }
     if (!biz.city) { setError("Please select your city"); return; }
 
     setLoading(true);
     try {
-      // Create user account
-      await register(account.name, account.email, account.password, "partner");
-
-      // Create partner profile
-      await api.sb.partners.create({
-        business_name: biz.business_name,
+      // Single atomic call: creates user in local DB + Supabase profiles + partners table
+      await register(account.name.trim(), account.email.trim(), account.password, "partner", {
+        business_name: biz.business_name.trim(),
         category: biz.category,
-        phone: biz.phone,
-        whatsapp: biz.whatsapp || biz.phone,
-        email: account.email,
+        phone: biz.phone.trim(),
+        whatsapp: (biz.whatsapp || biz.phone).trim(),
         city: biz.city,
-        address: biz.address,
-        description: biz.description,
-        logo: uploadedLogoUrl || null,
+        description: biz.description.trim(),
       });
 
-      setStep(3);
-    } catch (err: any) {
-      setError(err.message || "Registration failed. Please try again.");
+      // Redirect immediately to Partner Dashboard — session is live
+      navigate("/partner");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Registration failed";
+      if (msg.includes("already registered") || msg.includes("409")) {
+        setError("This email is already registered. Please sign in or use a different email.");
+      } else if (msg.includes("Invalid input")) {
+        setError("Please check all fields and try again.");
+      } else {
+        setError(msg || "Registration failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -113,6 +117,7 @@ export default function PartnerSignup() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-amber-950 to-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
+
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-500/30 rounded-full px-4 py-1.5 text-amber-400 text-sm font-semibold mb-4">
@@ -123,26 +128,21 @@ export default function PartnerSignup() {
         </div>
 
         {/* Progress Steps */}
-        {step < 3 && (
-          <div className="flex items-center justify-center gap-2 mb-8">
-            {[
-              { n: 1, label: "Account" },
-              { n: 2, label: "Business" },
-            ].map((s, i) => (
-              <div key={s.n} className="flex items-center gap-2">
-                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
-                  step >= s.n ? "bg-amber-500 text-white" : "bg-white/10 text-white/40"
-                }`}>
-                  <span className="w-5 h-5 flex items-center justify-center rounded-full bg-white/20 text-xs">
-                    {step > s.n ? "✓" : s.n}
-                  </span>
-                  {s.label}
-                </div>
-                {i < 1 && <div className={`w-8 h-0.5 ${step > s.n ? "bg-amber-500" : "bg-white/20"}`} />}
+        <div className="flex items-center justify-center gap-2 mb-8">
+          {[{ n: 1, label: "Account" }, { n: 2, label: "Business" }].map((s, i) => (
+            <div key={s.n} className="flex items-center gap-2">
+              <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
+                step >= s.n ? "bg-amber-500 text-white" : "bg-white/10 text-white/40"
+              }`}>
+                <span className="w-5 h-5 flex items-center justify-center rounded-full bg-white/20 text-xs">
+                  {step > s.n ? "✓" : s.n}
+                </span>
+                {s.label}
               </div>
-            ))}
-          </div>
-        )}
+              {i < 1 && <div className={`w-8 h-0.5 ${step > s.n ? "bg-amber-500" : "bg-white/20"}`} />}
+            </div>
+          ))}
+        </div>
 
         {/* Card */}
         <motion.div
@@ -151,10 +151,12 @@ export default function PartnerSignup() {
           animate={{ opacity: 1, y: 0 }}
         >
           <AnimatePresence mode="wait" custom={1}>
-            {/* ─── Step 1: Account Info ─── */}
+
+            {/* ─── Step 1: Account ─── */}
             {step === 1 && (
               <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit"
                 custom={1} transition={{ duration: 0.3 }} className="p-8">
+
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
                     <Building2 size={20} className="text-amber-600" />
@@ -168,36 +170,62 @@ export default function PartnerSignup() {
                 <form onSubmit={handleStep1} className="space-y-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Full Name *</label>
-                    <input value={account.name} onChange={(e) => updateAccount("name", e.target.value)}
-                      placeholder="Ahmed Benali" required
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    <input
+                      value={account.name}
+                      onChange={(e) => updateAccount("name", e.target.value)}
+                      placeholder="Ahmed Benali"
+                      autoComplete="name"
+                      required
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                    />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email Address *</label>
-                    <input type="email" value={account.email} onChange={(e) => updateAccount("email", e.target.value)}
-                      placeholder="you@example.com" required
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    <input
+                      type="email"
+                      value={account.email}
+                      onChange={(e) => updateAccount("email", e.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      required
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Password * <span className="text-gray-400 font-normal">(min 8 chars)</span></label>
-                      <input type="password" value={account.password} onChange={(e) => updateAccount("password", e.target.value)}
-                        placeholder="••••••••" required
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                        Password * <span className="text-gray-400 font-normal">(min 8 chars)</span>
+                      </label>
+                      <input
+                        type="password"
+                        value={account.password}
+                        onChange={(e) => updateAccount("password", e.target.value)}
+                        placeholder="••••••••"
+                        autoComplete="new-password"
+                        required
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm Password *</label>
-                      <input type="password" value={account.confirm} onChange={(e) => updateAccount("confirm", e.target.value)}
-                        placeholder="••••••••" required
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                      <input
+                        type="password"
+                        value={account.confirm}
+                        onChange={(e) => updateAccount("confirm", e.target.value)}
+                        placeholder="••••••••"
+                        autoComplete="new-password"
+                        required
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
                     </div>
                   </div>
 
                   {error && (
-                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                      className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-800">
-                      ⚠️ {error}
-                    </motion.p>
+                    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                      className="flex items-start gap-2 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-3 rounded-xl border border-red-200 dark:border-red-800">
+                      <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+                      {error}
+                    </motion.div>
                   )}
 
                   <button type="submit"
@@ -217,6 +245,7 @@ export default function PartnerSignup() {
             {step === 2 && (
               <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit"
                 custom={1} transition={{ duration: 0.3 }} className="p-8">
+
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
                     <FileText size={20} className="text-amber-600" />
@@ -230,7 +259,9 @@ export default function PartnerSignup() {
                 <form onSubmit={handleStep2} className="space-y-5">
                   {/* Logo Upload */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Business Logo <span className="text-gray-400 font-normal">(optional)</span></label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      Business Logo <span className="text-gray-400 font-normal">(optional)</span>
+                    </label>
                     <input ref={logoInputRef} type="file" accept="image/*" className="hidden"
                       onChange={(e) => { if (e.target.files?.[0]) handleLogoUpload(e.target.files[0]); }} />
                     <div className="flex items-center gap-4">
@@ -266,11 +297,16 @@ export default function PartnerSignup() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Business Name */}
                     <div className="sm:col-span-2">
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Business Name *</label>
-                      <input value={biz.business_name} onChange={(e) => updateBiz("business_name", e.target.value)}
-                        placeholder="My Hotel Name" required
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                      <input
+                        value={biz.business_name}
+                        onChange={(e) => updateBiz("business_name", e.target.value)}
+                        placeholder="My Hotel Name"
+                        required
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
                     </div>
 
                     {/* Category */}
@@ -292,51 +328,76 @@ export default function PartnerSignup() {
                       </div>
                     </div>
 
+                    {/* Phone */}
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <Phone size={13} className="inline mr-1" /> Phone *
                       </label>
-                      <input value={biz.phone} onChange={(e) => updateBiz("phone", e.target.value)}
-                        placeholder="+213 55 000 0000" required
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">WhatsApp</label>
-                      <input value={biz.whatsapp} onChange={(e) => updateBiz("whatsapp", e.target.value)}
+                      <input
+                        value={biz.phone}
+                        onChange={(e) => updateBiz("phone", e.target.value)}
                         placeholder="+213 55 000 0000"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                        required
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
                     </div>
 
+                    {/* WhatsApp */}
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">WhatsApp</label>
+                      <input
+                        value={biz.whatsapp}
+                        onChange={(e) => updateBiz("whatsapp", e.target.value)}
+                        placeholder="+213 55 000 0000"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
+                    </div>
+
+                    {/* City */}
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <MapPin size={13} className="inline mr-1" /> City *
                       </label>
-                      <select value={biz.city} onChange={(e) => updateBiz("city", e.target.value)} required
+                      <select
+                        value={biz.city}
+                        onChange={(e) => updateBiz("city", e.target.value)}
+                        required
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all">
                         <option value="">Select city…</option>
                         {ALGERIAN_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
                       </select>
                     </div>
+
+                    {/* Address */}
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Address</label>
-                      <input value={biz.address} onChange={(e) => updateBiz("address", e.target.value)}
+                      <input
+                        value={biz.address}
+                        onChange={(e) => updateBiz("address", e.target.value)}
                         placeholder="12 Rue Didouche Mourad"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
                     </div>
 
+                    {/* Description */}
                     <div className="sm:col-span-2">
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
-                      <textarea value={biz.description} onChange={(e) => updateBiz("description", e.target.value)}
+                      <textarea
+                        value={biz.description}
+                        onChange={(e) => updateBiz("description", e.target.value)}
                         placeholder="Tell tourists about your business, services, and what makes you unique..."
-                        rows={3} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all resize-none" />
+                        rows={3}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all resize-none"
+                      />
                     </div>
                   </div>
 
                   {error && (
-                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                      className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-800">
-                      ⚠️ {error}
-                    </motion.p>
+                    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                      className="flex items-start gap-2 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-3 rounded-xl border border-red-200 dark:border-red-800">
+                      <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+                      <span>{error}</span>
+                    </motion.div>
                   )}
 
                   <div className="flex gap-3">
@@ -345,47 +406,30 @@ export default function PartnerSignup() {
                       <ChevronLeft size={16} /> Back
                     </button>
                     <button type="submit" disabled={loading}
-                      className="flex-1 py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/25">
+                      className="flex-1 py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/25">
                       {loading ? (
-                        <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Creating account…</>
+                        <>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          Creating your account…
+                        </>
                       ) : (
-                        <>Submit Application <ChevronRight size={18} /></>
+                        <>Complete Registration <ChevronRight size={18} /></>
                       )}
                     </button>
+                  </div>
+
+                  {/* What's created */}
+                  <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800/40 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-400 space-y-1">
+                    <p className="font-semibold mb-1">What happens when you submit:</p>
+                    <p>✅ Partner account created &amp; signed in automatically</p>
+                    <p>✅ Business profile saved to Supabase database</p>
+                    <p>⏳ Profile goes to <strong>Pending</strong> — approved by admin within 24h</p>
+                    <p>🚀 You're redirected to your Partner Dashboard immediately</p>
                   </div>
                 </form>
               </motion.div>
             )}
 
-            {/* ─── Step 3: Success ─── */}
-            {step === 3 && (
-              <motion.div key="step3" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4 }} className="p-8 text-center">
-                <div className="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 size={40} className="text-green-500" />
-                </div>
-                <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-3">Application Submitted!</h2>
-                <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
-                  Your partner account has been created and your business profile is pending approval. 
-                  Our team will review it within <strong>24–48 hours</strong>.
-                </p>
-
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 mb-6 text-left space-y-2">
-                  <p className="text-sm font-bold text-amber-800 dark:text-amber-300">What happens next?</p>
-                  <div className="space-y-1.5 text-sm text-amber-700 dark:text-amber-400">
-                    <p>✅ Your account is created and active</p>
-                    <p>⏳ Your business profile is being reviewed</p>
-                    <p>📧 You'll receive an email once approved</p>
-                    <p>🚀 After approval, you appear in search results</p>
-                  </div>
-                </div>
-
-                <button onClick={() => navigate("/partner")}
-                  className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-amber-500/25">
-                  Go to Partner Dashboard
-                </button>
-              </motion.div>
-            )}
           </AnimatePresence>
         </motion.div>
 

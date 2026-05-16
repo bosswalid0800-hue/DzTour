@@ -37,6 +37,7 @@ router.post("/bookings", requireAuth, async (req: any, res: any): Promise<void> 
     return;
   }
   const d = parsed.data;
+  const { totalPrice, currency } = req.body as { totalPrice?: number; currency?: string };
   const [listing] = await db.select().from(listingsTable).where(eq(listingsTable.id, d.listingId)).limit(1);
   if (!listing) { res.status(404).json({ error: "Listing not found" }); return; }
   const [booking] = await db.insert(bookingsTable).values({
@@ -45,8 +46,8 @@ router.post("/bookings", requireAuth, async (req: any, res: any): Promise<void> 
     checkIn: d.checkIn,
     checkOut: d.checkOut,
     guests: d.guests ?? 1,
-    totalPrice: d.totalPrice ? String(d.totalPrice) : undefined,
-    currency: d.currency ?? "DZD",
+    totalPrice: totalPrice ? String(totalPrice) : undefined,
+    currency: currency ?? "DZD",
     notes: d.notes,
     listingName: listing.nameEn,
     listingType: listing.type,

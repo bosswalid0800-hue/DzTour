@@ -244,10 +244,23 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ email, password }),
       }),
-    register: (name: string, email: string, password: string, role = "user") =>
-      request<{ token: string; user: ApiUser }>("/auth/register", {
+    register: (
+      name: string,
+      email: string,
+      password: string,
+      role = "user",
+      partnerData?: {
+        business_name?: string;
+        category?: string;
+        phone?: string;
+        whatsapp?: string;
+        city?: string;
+        description?: string;
+      }
+    ) =>
+      request<{ token: string; user: ApiUser; partner?: SbPartner | null }>("/auth/register", {
         method: "POST",
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password, role, ...partnerData }),
       }),
     me: () => request<ApiUser>("/auth/me"),
   },

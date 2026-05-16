@@ -145,16 +145,17 @@ router.put("/listings/:id", requireAuth, async (req: any, res: any): Promise<voi
     res.status(403).json({ error: "Forbidden" }); return;
   }
   const d = parsed.data;
+  const { city, tags } = req.body as { city?: string; tags?: string[] };
   const [updated] = await db.update(listingsTable).set({
     ...(d.nameEn && { nameEn: d.nameEn }),
     ...(d.nameFr && { nameFr: d.nameFr }),
     ...(d.nameAr && { nameAr: d.nameAr }),
     ...(d.descEn !== undefined && { descEn: d.descEn }),
-    ...(d.city && { city: d.city }),
+    ...(city && { city }),
     ...(d.imageUrl !== undefined && { imageUrl: d.imageUrl }),
     ...(d.priceFrom !== undefined && { pricePerNight: d.priceFrom !== null ? String(d.priceFrom) : undefined }),
     ...(d.amenities && { amenities: d.amenities }),
-    ...(d.tags && { tags: d.tags }),
+    ...(tags && { tags }),
     updatedAt: new Date(),
   }).where(eq(listingsTable.id, id)).returning();
   res.json(formatListing(updated));

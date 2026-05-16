@@ -1,0 +1,114 @@
+Fix the partner registration system in DZ Tour completely.
+
+Current issues:
+
+- Partner signup is not saving correctly
+- Users cannot become partners
+- No business information is stored
+- Images are not uploading
+- No proper partner dashboard
+- Signup flow is broken
+
+I want a complete professional partner system.
+
+Requirements:
+
+1. Create a fully working Partner Registration page
+
+Fields required:
+
+- Full name
+- Business name
+- Business type
+- Description
+- Phone number
+- WhatsApp number
+- Email
+- City
+- Address
+- Website or social media link
+- Working hours
+- Price range
+- Services offered
+- Google Maps location
+- Upload business logo
+- Upload business images/gallery
+
+2. Save all data correctly in Supabase
+
+Create proper tables:
+
+- partners
+- partner_images
+- partner_services
+
+Link every partner account to auth.users.
+
+3. Add image upload system
+
+Partners must be able to:
+
+- Upload logo
+- Upload multiple photos
+- Delete photos
+- Update photos
+
+Store images in Supabase Storage.
+
+4. Create Partner Dashboard
+
+After login, partner should:
+
+- Edit profile
+- Add places/services
+- Upload images
+- View bookings
+- View messages
+- View reviews
+- Manage activity information
+
+5. Add approval system
+
+New partners should have:
+status = pending
+
+Admin can:
+
+- Approve
+- Reject
+- Suspend partners
+
+6. Fix authentication
+
+Ensure:
+
+- Signup works
+- Login works
+- Email confirmation works
+- Password reset works
+- Sessions persist correctly
+
+7. Add proper UI/UX
+
+Make it modern and mobile friendly:
+
+- Professional cards
+- Clean forms
+- Image previews
+- Loading states
+- Success/error messages
+- Arabic/French support
+
+8. Add validation and security
+
+- Required fields validation
+- Secure uploads
+- Row Level Security in Supabase
+- Prevent unauthorized edits
+
+9. Test everything
+
+Test full flow:
+Partner signup → email confirmation → dashboard access → upload images → save business info → edit profile.
+
+Make the entire system production-ready and bug free.

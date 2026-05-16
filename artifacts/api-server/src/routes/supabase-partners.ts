@@ -46,9 +46,16 @@ router.post("/sb/partners", requireAuth, async (req: any, res: any): Promise<voi
 router.put("/sb/partners/me", requireAuth, async (req: any, res: any): Promise<void> => {
   const sb = getSupabaseAdmin();
   if (!sb) { res.status(503).json({ error: "Supabase not configured" }); return; }
-  const { business_name, category, phone, whatsapp, email, city, address, description, logo, images } = req.body;
+  const {
+    business_name, category, phone, whatsapp, email, city, address, description,
+    logo, images, website, social_media, working_hours, price_range, maps_url,
+  } = req.body;
   const { data, error } = await sb.from("partners")
-    .update({ business_name, category, phone, whatsapp, email, city, address, description, logo, images, updated_at: new Date().toISOString() })
+    .update({
+      business_name, category, phone, whatsapp, email, city, address, description,
+      logo, images, website, social_media, working_hours, price_range, maps_url,
+      updated_at: new Date().toISOString(),
+    })
     .eq("user_id", req.auth!.userId).select().single();
   if (error || !data) { res.status(404).json({ error: error?.message ?? "Not found" }); return; }
   res.json(data);

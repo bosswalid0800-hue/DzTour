@@ -44,6 +44,7 @@ export default function PartnerSignup() {
   const [biz, setBiz] = useState({
     business_name: "", category: "", phone: "", whatsapp: "",
     city: "", address: "", description: "",
+    website: "", working_hours: "", price_range: "",
   });
 
   const updateAccount = (k: string, v: string) => setAccount((a) => ({ ...a, [k]: v }));
@@ -82,15 +83,22 @@ export default function PartnerSignup() {
 
     setLoading(true);
     try {
-      // Single atomic call: creates user in local DB + Supabase profiles + partners table
-      await register(account.name.trim(), account.email.trim(), account.password, "partner", {
+      const partnerData: Record<string, string> = {
         business_name: biz.business_name.trim(),
-        category: biz.category,
-        phone: biz.phone.trim(),
-        whatsapp: (biz.whatsapp || biz.phone).trim(),
-        city: biz.city,
-        description: biz.description.trim(),
-      });
+        category:      biz.category,
+        phone:         biz.phone.trim(),
+        whatsapp:      (biz.whatsapp || biz.phone).trim(),
+        city:          biz.city,
+        address:       biz.address.trim(),
+        description:   biz.description.trim(),
+      };
+      if (biz.website.trim())       partnerData.website       = biz.website.trim();
+      if (biz.working_hours.trim()) partnerData.working_hours = biz.working_hours.trim();
+      if (biz.price_range.trim())   partnerData.price_range   = biz.price_range.trim();
+      if (uploadedLogoUrl)          partnerData.logo           = uploadedLogoUrl;
+
+      // Single atomic call: creates user in local DB + Supabase profiles + partners table
+      await register(account.name.trim(), account.email.trim(), account.password, "partner", partnerData);
 
       // Redirect immediately to Partner Dashboard — session is live
       navigate("/partner");
@@ -375,6 +383,39 @@ export default function PartnerSignup() {
                         value={biz.address}
                         onChange={(e) => updateBiz("address", e.target.value)}
                         placeholder="12 Rue Didouche Mourad"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
+                    </div>
+
+                    {/* Website / Social */}
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Website / Social Media</label>
+                      <input
+                        value={biz.website}
+                        onChange={(e) => updateBiz("website", e.target.value)}
+                        placeholder="https://yoursite.com or @instagramhandle"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
+                    </div>
+
+                    {/* Working Hours */}
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Working Hours</label>
+                      <input
+                        value={biz.working_hours}
+                        onChange={(e) => updateBiz("working_hours", e.target.value)}
+                        placeholder="Mon–Fri 8:00–20:00, Sat–Sun 9:00–18:00"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                      />
+                    </div>
+
+                    {/* Price Range */}
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Price Range</label>
+                      <input
+                        value={biz.price_range}
+                        onChange={(e) => updateBiz("price_range", e.target.value)}
+                        placeholder="e.g. 2,000 – 15,000 DZD"
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
                       />
                     </div>

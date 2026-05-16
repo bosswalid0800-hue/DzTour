@@ -138,10 +138,26 @@ export interface SbPartner {
   description?: string | null;
   logo?: string | null;
   images?: string[];
+  website?: string | null;
+  social_media?: string | null;
+  working_hours?: string | null;
+  price_range?: string | null;
+  maps_url?: string | null;
   status: "pending" | "approved" | "rejected";
   rejection_reason?: string | null;
   created_at: string;
   updated_at?: string;
+}
+
+export interface SbPartnerImage {
+  id: string;
+  partner_id: string;
+  user_id: number;
+  url: string;
+  path: string;
+  caption?: string | null;
+  is_logo: boolean;
+  created_at: string;
 }
 
 export interface SbPartnerStats {
@@ -416,6 +432,26 @@ export const api = {
       pending: () =>
         request<{ hotels: SbHotel[]; restaurants: SbRestaurant[]; places: SbPlace[] }>("/sb/admin/pending"),
       status: () => request<Record<string, boolean>>("/sb/status"),
+    },
+    partnerImages: {
+      list: () => request<SbPartnerImage[]>("/sb/partner-images"),
+      delete: (id: string) => request<void>(`/sb/partner-images/${id}`, { method: "DELETE" }),
+      setLogo: (id: string) => request<SbPartnerImage>(`/sb/partner-images/${id}/logo`, { method: "PATCH" }),
+      upload: (file: File, caption?: string, isLogo = false) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        if (caption) formData.append("caption", caption);
+        if (isLogo) formData.append("is_logo", "true");
+        const token = localStorage.getItem("dztour_token");
+        return fetch(`/api/sb/partner-images`, {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        }).then(async (r) => {
+          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || r.statusText); }
+          return r.json() as Promise<SbPartnerImage>;
+        });
+      },
     },
     upload: (file: File, folder = "general") => upload("/sb/upload", file, folder),
   },

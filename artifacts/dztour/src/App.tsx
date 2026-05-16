@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 
-// Lazy-load all pages for code splitting & faster initial load
+// Lazy-load all pages
 const Home = lazy(() => import("@/pages/Home"));
 const Login = lazy(() => import("@/pages/Login"));
 const Register = lazy(() => import("@/pages/Register"));
@@ -29,24 +29,26 @@ const OranPage = lazy(() => import("@/pages/OranPage"));
 const ConstantinePage = lazy(() => import("@/pages/ConstantinePage"));
 const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const ContactPage = lazy(() => import("@/pages/ContactPage"));
+const FaqPage = lazy(() => import("@/pages/FaqPage"));
 const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
 const PaymentPage = lazy(() => import("@/pages/PaymentPage"));
+const SbListingPage = lazy(() => import("@/pages/SbListingPage"));
+const SbDetailPage = lazy(() => import("@/pages/SbDetailPage"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,      // 5 minutes — data stays fresh
-      gcTime: 30 * 60 * 1000,        // 30 minutes — keep in cache
+      staleTime: 5 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
     },
   },
 });
 
-// Floating WhatsApp button — visible on all pages
 function WhatsAppFAB() {
   return (
     <a
@@ -112,10 +114,38 @@ function AppRouter() {
         <Route path="/partner" component={PartnerDashboard} />
         <Route path="/about" component={AboutPage} />
         <Route path="/contact" component={ContactPage} />
+        <Route path="/faq" component={FaqPage} />
         <Route path="/pricing" component={PricingPage} />
         <Route path="/terms" component={TermsPage} />
         <Route path="/privacy" component={PrivacyPage} />
         <Route path="/payment" component={PaymentPage} />
+
+        {/* ── Supabase-backed dynamic pages ─────────────────── */}
+        <Route path="/sb/hotels">
+          {() => <SbListingPage type="hotel" />}
+        </Route>
+        <Route path="/sb/hotels/:id">
+          {(params) => <SbDetailPage id={params.id} type="hotel" />}
+        </Route>
+        <Route path="/sb/restaurants">
+          {() => <SbListingPage type="restaurant" />}
+        </Route>
+        <Route path="/sb/restaurants/:id">
+          {(params) => <SbDetailPage id={params.id} type="restaurant" />}
+        </Route>
+        <Route path="/sb/places">
+          {() => <SbListingPage type="place" />}
+        </Route>
+        <Route path="/sb/places/:id">
+          {(params) => <SbDetailPage id={params.id} type="place" />}
+        </Route>
+        <Route path="/sb/taxis">
+          {() => <SbListingPage type="taxi" />}
+        </Route>
+        <Route path="/sb/taxis/:id">
+          {(params) => <SbDetailPage id={params.id} type="taxi" />}
+        </Route>
+
         <Route path="/place/:id">
           {(params) => <PlaceDetail id={params.id} />}
         </Route>

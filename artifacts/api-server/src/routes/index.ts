@@ -9,6 +9,7 @@ import businessesRouter from "./businesses.js";
 import paymentsRouter from "./payments.js";
 import supabasePlacesRouter from "./supabase-places.js";
 import supabaseMigrateRouter from "./supabase-migrate.js";
+import supabaseStorageRouter from "./supabase-storage.js";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(businessesRouter);
 router.use(paymentsRouter);
 router.use(supabasePlacesRouter);
 router.use(supabaseMigrateRouter);
+router.use(supabaseStorageRouter);
 
 export default router;

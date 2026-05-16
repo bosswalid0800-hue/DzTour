@@ -125,6 +125,37 @@ export interface ApiPayment {
   createdAt: string;
 }
 
+export interface SbPartner {
+  id: string;
+  user_id: number;
+  business_name: string;
+  category: string;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  city?: string | null;
+  address?: string | null;
+  description?: string | null;
+  logo?: string | null;
+  images?: string[];
+  status: "pending" | "approved" | "rejected";
+  rejection_reason?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface SbPartnerStats {
+  totalServices: number;
+  totalHotels: number;
+  totalRestaurants: number;
+  totalPlaces: number;
+  totalTaxis: number;
+  totalBookings: number;
+  pendingBookings: number;
+  confirmedBookings: number;
+  earnings: number;
+}
+
 // ── Supabase entity types ───────────────────────────────────
 
 export interface SbHotel {
@@ -292,6 +323,19 @@ export const api = {
 
   // ── Supabase-backed content ────────────────────────────────
   sb: {
+    partners: {
+      me: () => request<SbPartner>("/sb/partners/me"),
+      create: (data: Record<string, unknown>) =>
+        request<SbPartner>("/sb/partners", { method: "POST", body: JSON.stringify(data) }),
+      update: (data: Record<string, unknown>) =>
+        request<SbPartner>("/sb/partners/me", { method: "PUT", body: JSON.stringify(data) }),
+      stats: () => request<SbPartnerStats>("/sb/partners/stats"),
+      services: () => request<{ hotels: SbHotel[]; restaurants: SbRestaurant[]; places: SbPlace[]; taxis: SbTaxi[] }>("/sb/partners/services"),
+      bookings: () => request<SbBooking[]>("/sb/partners/bookings"),
+      list: (status?: string) => request<SbPartner[]>(`/sb/partners${status ? `?status=${status}` : ""}`),
+      updateStatus: (id: string, status: string, rejection_reason?: string) =>
+        request<SbPartner>(`/sb/partners/${id}/status`, { method: "PATCH", body: JSON.stringify({ status, rejection_reason }) }),
+    },
     hotels: {
       list: (params?: Record<string, string | number>) => {
         const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";

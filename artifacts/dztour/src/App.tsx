@@ -30,6 +30,7 @@ const ConstantinePage = lazy(() => import("@/pages/ConstantinePage"));
 const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const ContactPage = lazy(() => import("@/pages/ContactPage"));
 const FaqPage = lazy(() => import("@/pages/FaqPage"));
+const PartnerSignup = lazy(() => import("@/pages/PartnerSignup"));
 const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
@@ -108,6 +109,7 @@ function AppRouter() {
         <Route path="/oran" component={OranPage} />
         <Route path="/constantine" component={ConstantinePage} />
         <Route path="/join" component={JoinPartner} />
+        <Route path="/partner/signup" component={PartnerSignup} />
         <Route path="/favorites" component={Favorites} />
         <Route path="/bookings" component={Bookings} />
         <Route path="/admin" component={AdminDashboard} />

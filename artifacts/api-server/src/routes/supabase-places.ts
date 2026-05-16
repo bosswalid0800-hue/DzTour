@@ -37,7 +37,7 @@ router.post("/sb/places", requireAuth, async (req: any, res: any): Promise<void>
   const { name, city, description, image_url, latitude, longitude, category } = req.body;
   if (!name || !city) { res.status(400).json({ error: "name and city are required" }); return; }
   const status = role === "admin" ? "active" : "pending";
-  const { data, error } = await sb.from("tourist_places").insert({ name, city, description, image_url, latitude, longitude, category, status }).select().single();
+  const { data, error } = await sb.from("tourist_places").insert({ name, city, description, image_url, latitude, longitude, category, status, submitted_by: req.auth!.userId }).select().single();
   if (error) { res.status(500).json({ error: error.message }); return; }
   res.status(201).json(data);
 });
@@ -91,10 +91,10 @@ router.post("/sb/hotels", requireAuth, async (req: any, res: any): Promise<void>
   if (!sb) { res.status(503).json({ error: "Supabase not configured" }); return; }
   const role = req.auth!.role;
   if (role !== "admin" && role !== "partner") { res.status(403).json({ error: "Forbidden" }); return; }
-  const { hotel_name, city, description, price, stars, image_url, phone, address } = req.body;
+  const { hotel_name, city, description, price, stars, image_url, phone, address, whatsapp } = req.body;
   if (!hotel_name || !city) { res.status(400).json({ error: "hotel_name and city are required" }); return; }
   const status = role === "admin" ? "active" : "pending";
-  const { data, error } = await sb.from("hotels").insert({ hotel_name, city, description, price: Number(price) || null, stars: Number(stars) || null, image_url, phone, address, status }).select().single();
+  const { data, error } = await sb.from("hotels").insert({ hotel_name, city, description, price: Number(price) || null, stars: Number(stars) || null, image_url, phone, address, whatsapp, status, submitted_by: req.auth!.userId }).select().single();
   if (error) { res.status(500).json({ error: error.message }); return; }
   res.status(201).json(data);
 });
@@ -147,10 +147,10 @@ router.post("/sb/restaurants", requireAuth, async (req: any, res: any): Promise<
   if (!sb) { res.status(503).json({ error: "Supabase not configured" }); return; }
   const role = req.auth!.role;
   if (role !== "admin" && role !== "partner") { res.status(403).json({ error: "Forbidden" }); return; }
-  const { name, city, type, description, image_url, rating, phone, address } = req.body;
+  const { name, city, type, description, image_url, rating, phone, address, whatsapp } = req.body;
   if (!name || !city) { res.status(400).json({ error: "name and city are required" }); return; }
   const status = role === "admin" ? "active" : "pending";
-  const { data, error } = await sb.from("restaurants").insert({ name, city, type, description, image_url, rating: Number(rating) || null, phone, address, status }).select().single();
+  const { data, error } = await sb.from("restaurants").insert({ name, city, type, description, image_url, rating: Number(rating) || null, phone, address, whatsapp, status, submitted_by: req.auth!.userId }).select().single();
   if (error) { res.status(500).json({ error: error.message }); return; }
   res.status(201).json(data);
 });

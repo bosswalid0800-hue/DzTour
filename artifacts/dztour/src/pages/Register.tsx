@@ -16,10 +16,12 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.password) { setError("Please fill all fields"); return; }
+    // Partners get their own dedicated signup flow
+    if (form.role === "partner") { navigate("/partner/signup"); return; }
     setLoading(true);
     setError("");
     try {
-      await register(form.name, form.email, form.password, form.role);
+      await register(form.name, form.email, form.password, "user");
       navigate("/");
     } catch (err: any) {
       setError(err.message || "Registration failed");

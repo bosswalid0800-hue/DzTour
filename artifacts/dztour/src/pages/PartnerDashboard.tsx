@@ -1,44 +1,110 @@
-import { useEffect, useState, useRef } from "react";
-import { Link, useLocation } from "wouter";
-import { motion } from "framer-motion";
+import { useEffect, useState, useRef, useCallback } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/context/AppContext";
-import { api, type ApiListing, type ApiBooking } from "@/lib/api";
-import { Upload, X, CheckCircle2 } from "lucide-react";
+import { api, type SbPartner, type SbPartnerStats, type SbHotel, type SbRestaurant, type SbPlace, type SbTaxi, type SbBooking } from "@/lib/api";
+import {
+  LayoutDashboard, Store, CalendarDays, User, ImageIcon, TrendingUp, PlusCircle,
+  CheckCircle2, AlertCircle, Clock, Upload, X, Phone, MapPin, ChevronDown, ChevronUp,
+  DollarSign, Eye, RefreshCw
+} from "lucide-react";
 
-const STATUS_COLORS: Record<string, string> = {
-  active: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  inactive: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400",
-  rejected: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
+type Tab = "overview" | "services" | "bookings" | "profile" | "add" | "images" | "earnings";
+type ServiceType = "hotel" | "restaurant" | "place" | "taxi";
+
+const STATUS_BADGE: Record<string, string> = {
+  active:   "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  pending:  "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  rejected: "bg-red-100   text-red-700   dark:bg-red-900/30   dark:text-red-400",
+  confirmed:"bg-blue-100  text-blue-700  dark:bg-blue-900/30  dark:text-blue-400",
+  cancelled:"bg-gray-100  text-gray-600  dark:bg-gray-700     dark:text-gray-400",
+  approved: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
 };
 
-type Tab = "overview" | "listings" | "bookings" | "add" | "services";
-type ServiceType = "hotel" | "restaurant" | "place" | "taxi";
+const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  { id: "overview",  label: "Overview",    icon: <LayoutDashboard size={16} /> },
+  { id: "services",  label: "My Services", icon: <Store size={16} /> },
+  { id: "bookings",  label: "Bookings",    icon: <CalendarDays size={16} /> },
+  { id: "profile",   label: "My Profile",  icon: <User size={16} /> },
+  { id: "add",       label: "Add Service", icon: <PlusCircle size={16} /> },
+  { id: "images",    label: "Images",      icon: <ImageIcon size={16} /> },
+  { id: "earnings",  label: "Earnings",    icon: <TrendingUp size={16} /> },
+];
+
+const CATEGORIES = [
+  "Hotel","Restaurant","Taxi","Tourism Guide","Car Rental",
+  "Phone Shop","Handmade Products","Electronics","Cafe","Other",
+];
+
+const ALGERIAN_CITIES = [
+  "Algiers","Oran","Constantine","Annaba","Blida","Batna","Sétif","Biskra","Tébessa",
+  "El Oued","Skikda","Béjaïa","Tiaret","Tlemcen","Ouargla","Mostaganem","Ghardaïa",
+  "Tamanrasset","Tizi Ouzou","Djanet","Other",
+];
+
+const SERVICE_FIELDS: Record<ServiceType, { key: string; label: string; placeholder: string; type?: string; required?: boolean }[]> = {
+  hotel: [
+    { key: "hotel_name", label: "Hotel Name",       placeholder: "El Djazair Grand Hotel", required: true },
+    { key: "city",       label: "City",              placeholder: "Algiers", required: true },
+    { key: "address",    label: "Address",           placeholder: "12 Rue Didouche Mourad" },
+    { key: "phone",      label: "Phone",             placeholder: "+213 21 000 000" },
+    { key: "whatsapp",   label: "WhatsApp",          placeholder: "+213 55 000 000" },
+    { key: "stars",      label: "Stars (1-5)",       placeholder: "4", type: "number" },
+    { key: "price",      label: "Price/Night (DZD)", placeholder: "8000", type: "number" },
+    { key: "description",label: "Description",      placeholder: "Describe your hotel…" },
+  ],
+  restaurant: [
+    { key: "name",       label: "Restaurant Name",  placeholder: "Restaurant El Bahdja", required: true },
+    { key: "city",       label: "City",             placeholder: "Algiers", required: true },
+    { key: "address",    label: "Address",          placeholder: "Rue Ben M'hidi" },
+    { key: "phone",      label: "Phone",            placeholder: "+213 21 000 000" },
+    { key: "whatsapp",   label: "WhatsApp",         placeholder: "+213 55 000 000" },
+    { key: "type",       label: "Cuisine Type",     placeholder: "Traditional Algerian" },
+    { key: "description",label: "Description",     placeholder: "Describe your restaurant…" },
+  ],
+  place: [
+    { key: "name",       label: "Place Name",       placeholder: "Timgad Roman Ruins", required: true },
+    { key: "city",       label: "City",             placeholder: "Batna", required: true },
+    { key: "category",   label: "Category",         placeholder: "Archaeological, Nature…" },
+    { key: "latitude",   label: "GPS Latitude",     placeholder: "35.484", type: "number" },
+    { key: "longitude",  label: "GPS Longitude",    placeholder: "6.467", type: "number" },
+    { key: "phone",      label: "Phone",            placeholder: "+213 21 000 000" },
+    { key: "description",label: "Description",     placeholder: "Describe this attraction…" },
+  ],
+  taxi: [
+    { key: "driver_name",label: "Driver Name",      placeholder: "Ahmed Benali", required: true },
+    { key: "phone",      label: "Phone",            placeholder: "+213 55 000 000", required: true },
+    { key: "whatsapp",   label: "WhatsApp",         placeholder: "+213 55 000 000" },
+    { key: "city",       label: "City",             placeholder: "Algiers", required: true },
+    { key: "car_type",   label: "Car Type",         placeholder: "Renault Logan" },
+  ],
+};
 
 export default function PartnerDashboard() {
   const { user, token } = useApp();
   const [, navigate] = useLocation();
   const [tab, setTab] = useState<Tab>("overview");
-  const [stats, setStats] = useState<any>(null);
-  const [listings, setListings] = useState<ApiListing[]>([]);
-  const [bookings, setBookings] = useState<ApiBooking[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  // Classic add form
-  const [addForm, setAddForm] = useState({
-    type: "hotel", nameEn: "", nameFr: "", nameAr: "",
-    city: "", addressEn: "", lat: "", lng: "",
-    priceFrom: "", phone: "", imageUrl: "", descEn: "",
-  });
-  const [adding, setAdding] = useState(false);
-  const [addError, setAddError] = useState("");
-  const [addSuccess, setAddSuccess] = useState(false);
+  // Data state
+  const [partner, setPartner] = useState<SbPartner | null>(null);
+  const [stats, setStats] = useState<SbPartnerStats | null>(null);
+  const [services, setServices] = useState<{ hotels: SbHotel[]; restaurants: SbRestaurant[]; places: SbPlace[]; taxis: SbTaxi[] } | null>(null);
+  const [bookings, setBookings] = useState<SbBooking[]>([]);
+  const [partnerLoading, setPartnerLoading] = useState(true);
 
-  // Supabase services form
+  // Profile edit
+  const [profileForm, setProfileForm] = useState<Record<string, string>>({});
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSuccess, setProfileSuccess] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  // Add service
   const [serviceType, setServiceType] = useState<ServiceType>("hotel");
   const [serviceForm, setServiceForm] = useState<Record<string, string>>({});
   const [serviceImg, setServiceImg] = useState<File | null>(null);
-  const [serviceImgPreview, setServiceImgPreview] = useState<string>("");
+  const [serviceImgPreview, setServiceImgPreview] = useState("");
   const [uploadingImg, setUploadingImg] = useState(false);
   const [uploadedImgUrl, setUploadedImgUrl] = useState("");
   const [submittingService, setSubmittingService] = useState(false);
@@ -46,109 +112,81 @@ export default function PartnerDashboard() {
   const [serviceSuccess, setServiceSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Gallery images
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  // Auth guard
   useEffect(() => {
     if (!token) { navigate("/login"); return; }
     if (user && user.role === "user") { navigate("/"); return; }
   }, [token, user]);
 
-  useEffect(() => {
+  const loadData = useCallback(async () => {
     if (!token || !user || user.role === "user") return;
-    Promise.all([
-      api.partner.stats(),
-      api.partner.listings(),
-      api.partner.bookings(),
-    ]).then(([s, l, b]) => {
-      setStats(s);
-      setListings(l);
-      setBookings(b);
-    }).catch(() => {}).finally(() => setLoading(false));
+    setPartnerLoading(true);
+    try {
+      const [p, s, svcs, bks] = await Promise.allSettled([
+        api.sb.partners.me(),
+        api.sb.partners.stats(),
+        api.sb.partners.services(),
+        api.sb.partners.bookings(),
+      ]);
+      if (p.status === "fulfilled") {
+        setPartner(p.value);
+        setGalleryImages(p.value.images ?? []);
+        setProfileForm({
+          business_name: p.value.business_name,
+          category: p.value.category,
+          phone: p.value.phone ?? "",
+          whatsapp: p.value.whatsapp ?? "",
+          email: p.value.email ?? "",
+          city: p.value.city ?? "",
+          address: p.value.address ?? "",
+          description: p.value.description ?? "",
+        });
+      }
+      if (s.status  === "fulfilled") setStats(s.value);
+      if (svcs.status === "fulfilled") setServices(svcs.value);
+      if (bks.status  === "fulfilled") setBookings(bks.value);
+    } finally {
+      setPartnerLoading(false);
+    }
   }, [token, user]);
 
-  const handleAddListing = async (e: React.FormEvent) => {
+  useEffect(() => { loadData(); }, [loadData]);
+
+  // ── Profile save ──────────────────────────────────────────
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAdding(true);
-    setAddError("");
+    setSavingProfile(true);
+    setProfileError("");
     try {
-      const payload: Record<string, unknown> = {
-        type: addForm.type,
-        nameEn: addForm.nameEn,
-        nameFr: addForm.nameFr || addForm.nameEn,
-        nameAr: addForm.nameAr || addForm.nameEn,
-        city: addForm.city,
-        addressEn: addForm.addressEn,
-        lat: parseFloat(addForm.lat) || 36.7,
-        lng: parseFloat(addForm.lng) || 3.05,
-        descEn: addForm.descEn,
-        phone: addForm.phone,
-        imageUrl: addForm.imageUrl,
-      };
-      if (addForm.priceFrom) payload.priceFrom = parseFloat(addForm.priceFrom);
-      await api.listings.create(payload);
-      setAddSuccess(true);
-      setAddForm({ type: "hotel", nameEn: "", nameFr: "", nameAr: "", city: "", addressEn: "", lat: "", lng: "", priceFrom: "", phone: "", imageUrl: "", descEn: "" });
-      const [newListings] = await Promise.all([api.partner.listings()]);
-      setListings(newListings);
-      setTab("listings");
+      const updated = await api.sb.partners.update(profileForm);
+      setPartner(updated);
+      setProfileSuccess(true);
+      setTimeout(() => setProfileSuccess(false), 4000);
     } catch (err: any) {
-      setAddError(err.message || "Failed to create listing");
+      setProfileError(err.message || "Failed to save profile");
     } finally {
-      setAdding(false);
+      setSavingProfile(false);
     }
   };
 
-  const handleImageSelect = (file: File) => {
-    setServiceImg(file);
-    setServiceImgPreview(URL.createObjectURL(file));
-    setUploadedImgUrl("");
-  };
-
-  const handleImageUpload = async () => {
-    if (!serviceImg) return;
-    setUploadingImg(true);
+  const handleLogoUpload = async (file: File) => {
+    setUploadingLogo(true);
     try {
-      const result = await api.sb.upload(serviceImg, serviceType + "s");
-      setUploadedImgUrl(result.url);
-    } catch (err: any) {
-      setServiceError("Image upload failed: " + err.message);
-    } finally {
-      setUploadingImg(false);
+      const result = await api.sb.upload(file, "logos");
+      await api.sb.partners.update({ ...profileForm, logo: result.url });
+      setProfileForm((f) => ({ ...f, logo: result.url }));
+      setPartner((p) => p ? { ...p, logo: result.url } : p);
+    } catch { /* silent */ } finally {
+      setUploadingLogo(false);
     }
   };
 
-  const SERVICE_FIELDS: Record<ServiceType, { key: string; label: string; placeholder: string; type?: string; required?: boolean }[]> = {
-    hotel: [
-      { key: "hotel_name", label: "Hotel Name", placeholder: "El Djazair Grand Hotel", required: true },
-      { key: "city", label: "City", placeholder: "Algiers", required: true },
-      { key: "address", label: "Address", placeholder: "12 Rue Didouche Mourad" },
-      { key: "phone", label: "Phone", placeholder: "+213 21 000 000" },
-      { key: "stars", label: "Stars (1-5)", placeholder: "4", type: "number" },
-      { key: "price", label: "Price per Night (DZD)", placeholder: "8000", type: "number" },
-      { key: "description", label: "Description", placeholder: "Describe your hotel..." },
-    ],
-    restaurant: [
-      { key: "name", label: "Restaurant Name", placeholder: "Restaurant El Bahdja", required: true },
-      { key: "city", label: "City", placeholder: "Algiers", required: true },
-      { key: "address", label: "Address", placeholder: "Rue Ben M'hidi" },
-      { key: "phone", label: "Phone", placeholder: "+213 21 000 000" },
-      { key: "type", label: "Cuisine Type", placeholder: "Traditional Algerian" },
-      { key: "description", label: "Description", placeholder: "Describe your restaurant..." },
-    ],
-    place: [
-      { key: "name", label: "Place Name", placeholder: "Timgad Roman Ruins", required: true },
-      { key: "city", label: "City", placeholder: "Batna", required: true },
-      { key: "category", label: "Category", placeholder: "Archaeological, Nature, etc." },
-      { key: "latitude", label: "Latitude (GPS)", placeholder: "35.484", type: "number" },
-      { key: "longitude", label: "Longitude (GPS)", placeholder: "6.467", type: "number" },
-      { key: "description", label: "Description", placeholder: "Describe this attraction..." },
-    ],
-    taxi: [
-      { key: "driver_name", label: "Driver Name", placeholder: "Ahmed Benali", required: true },
-      { key: "phone", label: "Phone Number", placeholder: "+213 55 000 000", required: true },
-      { key: "city", label: "City", placeholder: "Algiers", required: true },
-      { key: "car_type", label: "Car Type", placeholder: "Renault Logan" },
-    ],
-  };
-
+  // ── Service submission ────────────────────────────────────
   const handleServiceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingService(true);
@@ -165,7 +203,8 @@ export default function PartnerDashboard() {
       setServiceImg(null);
       setServiceImgPreview("");
       setUploadedImgUrl("");
-      setTimeout(() => setServiceSuccess(false), 5000);
+      await loadData();
+      setTimeout(() => { setServiceSuccess(false); setTab("services"); }, 2000);
     } catch (err: any) {
       setServiceError(err.message || "Failed to submit service");
     } finally {
@@ -173,294 +212,573 @@ export default function PartnerDashboard() {
     }
   };
 
-  if (loading || !user) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-spin w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full" />
-    </div>
-  );
+  const handleImgUpload = async () => {
+    if (!serviceImg) return;
+    setUploadingImg(true);
+    try {
+      const r = await api.sb.upload(serviceImg, serviceType + "s");
+      setUploadedImgUrl(r.url);
+    } catch { setServiceError("Image upload failed"); } finally { setUploadingImg(false); }
+  };
 
-  const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "overview", label: "Overview", icon: "📊" },
-    { id: "listings", label: "My Listings", icon: "📍" },
-    { id: "bookings", label: "Bookings", icon: "📋" },
-    { id: "services", label: "Add Service", icon: "🌟" },
-    { id: "add", label: "Add Listing", icon: "➕" },
-  ];
+  // ── Gallery images ────────────────────────────────────────
+  const handleGalleryUpload = async (files: FileList) => {
+    setUploadingGallery(true);
+    const newUrls: string[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        const r = await api.sb.upload(file, "gallery");
+        newUrls.push(r.url);
+      } catch { /* skip failed */ }
+    }
+    if (newUrls.length) {
+      const updated = [...galleryImages, ...newUrls];
+      setGalleryImages(updated);
+      try { await api.sb.partners.update({ ...profileForm, images: updated as any }); } catch { /* silent */ }
+    }
+    setUploadingGallery(false);
+  };
+
+  const removeGalleryImage = async (url: string) => {
+    const updated = galleryImages.filter((u) => u !== url);
+    setGalleryImages(updated);
+    try { await api.sb.partners.update({ ...profileForm, images: updated as any }); } catch { /* silent */ }
+  };
+
+  if (partnerLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="animate-spin w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full" />
+          <p className="text-sm text-gray-400 font-semibold">Loading dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  const totalServiceCount = (services?.hotels.length ?? 0) + (services?.restaurants.length ?? 0) +
+    (services?.places.length ?? 0) + (services?.taxis.length ?? 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-8 pb-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="mb-8">
-          <span className="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full mb-2 inline-block">Partner Dashboard</span>
-          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white">Welcome, {user.name}</h1>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-20">
+      {/* Header */}
+      <div className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-4 sm:px-6 py-5">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            {partner?.logo ? (
+              <img src={partner.logo} alt="Logo" className="w-12 h-12 rounded-xl object-cover border-2 border-amber-200" />
+            ) : (
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-lg">
+                {user.name[0].toUpperCase()}
+              </div>
+            )}
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-extrabold text-gray-900 dark:text-white">{partner?.business_name || user.name}</h1>
+                {partner && (
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${STATUS_BADGE[partner.status]}`}>
+                    {partner.status.charAt(0).toUpperCase() + partner.status.slice(1)}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{partner?.category} • {partner?.city ?? "—"}</p>
+            </div>
+          </div>
+          <button onClick={loadData} className="p-2 text-gray-400 hover:text-amber-500 transition-colors" title="Refresh">
+            <RefreshCw size={18} />
+          </button>
         </div>
+      </div>
 
-        <div className="flex gap-2 mb-8 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 w-fit flex-wrap">
+      {/* Approval notice */}
+      {partner?.status === "pending" && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 px-4 py-3">
+          <div className="max-w-6xl mx-auto flex items-center gap-3 text-amber-700 dark:text-amber-400 text-sm">
+            <Clock size={16} className="flex-shrink-0" />
+            <span><strong>Pending approval</strong> — our team will review your profile within 24–48 hours. You can add services now and they'll go live once approved.</span>
+          </div>
+        </div>
+      )}
+      {partner?.status === "rejected" && (
+        <div className="bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 px-4 py-3">
+          <div className="max-w-6xl mx-auto flex items-center gap-3 text-red-700 dark:text-red-400 text-sm">
+            <AlertCircle size={16} className="flex-shrink-0" />
+            <span><strong>Profile rejected</strong>{partner.rejection_reason ? ` — ${partner.rejection_reason}` : ""}. Update your profile and contact support.</span>
+          </div>
+        </div>
+      )}
+      {!partner && (
+        <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800 px-4 py-3">
+          <div className="max-w-6xl mx-auto flex items-center gap-3 text-blue-700 dark:text-blue-400 text-sm">
+            <AlertCircle size={16} className="flex-shrink-0" />
+            <span>No partner profile found. <button onClick={() => setTab("profile")} className="font-bold underline">Set up your profile</button> to start listing services.</span>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        {/* Tabs */}
+        <div className="flex gap-1 mb-6 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-x-auto">
           {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 ${
                 tab === t.id ? "bg-amber-500 text-white shadow-md" : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              <span>{t.icon}</span>
-              {t.label}
+              }`}>
+              {t.icon} {t.label}
             </button>
           ))}
         </div>
 
-        {/* Overview */}
-        {tab === "overview" && (
-          <div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              {[
-                { label: "My Listings", value: stats?.totalListings ?? 0, icon: "📍", color: "from-amber-400 to-orange-500" },
-                { label: "Total Bookings", value: stats?.totalBookings ?? 0, icon: "📋", color: "from-blue-400 to-indigo-500" },
-                { label: "Revenue (DZD)", value: (stats?.revenue ?? 0).toLocaleString(), icon: "💰", color: "from-emerald-400 to-teal-500" },
-                { label: "Pending", value: stats?.pendingBookings ?? 0, icon: "⏳", color: "from-purple-400 to-pink-500" },
-              ].map((s, i) => (
-                <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
-                  className={`bg-gradient-to-br ${s.color} rounded-2xl p-5 text-white`}>
-                  <div className="text-3xl mb-2">{s.icon}</div>
-                  <div className="text-2xl font-extrabold">{s.value}</div>
-                  <div className="text-white/75 text-sm mt-0.5">{s.label}</div>
-                </motion.div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-5">
-                <h3 className="font-bold text-amber-800 dark:text-amber-300 mb-2">🎯 Getting Started</h3>
-                <ul className="space-y-1.5 text-sm text-amber-700 dark:text-amber-400">
-                  <li>• Use "Add Service" to list on Supabase (recommended)</li>
-                  <li>• Use "Add Listing" for the legacy listing system</li>
-                  <li>• Listings are reviewed by admin before going live</li>
-                  <li>• Track bookings and revenue from this dashboard</li>
-                </ul>
+        <AnimatePresence mode="wait">
+          {/* ── OVERVIEW ── */}
+          {tab === "overview" && (
+            <motion.div key="overview" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                {[
+                  { label: "My Services",  value: stats?.totalServices ?? totalServiceCount,   icon: "🏪", color: "from-amber-400 to-orange-500" },
+                  { label: "Bookings",     value: stats?.totalBookings ?? bookings.length,      icon: "📋", color: "from-blue-400 to-indigo-500" },
+                  { label: "Earnings",     value: `${(stats?.earnings ?? 0).toLocaleString()} DZD`, icon: "💰", color: "from-emerald-400 to-teal-500" },
+                  { label: "Pending Bkgs", value: stats?.pendingBookings ?? bookings.filter(b => b.status === "pending").length, icon: "⏳", color: "from-purple-400 to-pink-500" },
+                ].map((s, i) => (
+                  <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+                    className={`bg-gradient-to-br ${s.color} rounded-2xl p-5 text-white`}>
+                    <div className="text-3xl mb-2">{s.icon}</div>
+                    <div className="text-2xl font-extrabold">{s.value}</div>
+                    <div className="text-white/75 text-sm mt-0.5">{s.label}</div>
+                  </motion.div>
+                ))}
               </div>
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-5">
-                <h3 className="font-bold text-blue-800 dark:text-blue-300 mb-3">🚀 Quick Actions</h3>
-                <div className="space-y-2">
-                  <button onClick={() => setTab("services")} className="w-full text-start px-4 py-2.5 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white border border-gray-100 dark:border-gray-600 transition-all flex items-center gap-2">
-                    🏨 Add a Hotel / Restaurant / Place
-                  </button>
-                  <button onClick={() => setTab("add")} className="w-full text-start px-4 py-2.5 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white border border-gray-100 dark:border-gray-600 transition-all flex items-center gap-2">
-                    ➕ Add a Classic Listing
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Listings */}
-        {tab === "listings" && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-            <div className="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-              <h3 className="font-bold text-gray-900 dark:text-white">My Listings ({listings.length})</h3>
-              <button onClick={() => setTab("services")} className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:underline">+ Add New</button>
-            </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-700">
-              {listings.map((l) => (
-                <div key={l.id} className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-gray-900 dark:text-white">{l.nameEn}</p>
-                    <p className="text-xs text-gray-500">{l.type} • {l.city} • ⭐ {l.rating.toFixed(1)} ({l.reviewCount})</p>
-                  </div>
-                  <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[l.status]}`}>{l.status}</span>
-                </div>
-              ))}
-              {listings.length === 0 && (
-                <div className="p-12 text-center">
-                  <p className="text-gray-400 mb-4">No listings yet</p>
-                  <button onClick={() => setTab("services")} className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold">Add Your First Service</button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Bookings */}
-        {tab === "bookings" && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-            <div className="p-5 border-b border-gray-100 dark:border-gray-700">
-              <h3 className="font-bold text-gray-900 dark:text-white">Incoming Bookings ({bookings.length})</h3>
-            </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-700">
-              {bookings.map((b) => (
-                <div key={b.id} className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-gray-900 dark:text-white">{b.listingName}</p>
-                    <p className="text-xs text-gray-500">
-                      {b.checkIn ? `${b.checkIn} → ${b.checkOut}` : "No dates"} • {b.guests} guest{b.guests > 1 ? "s" : ""}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-amber-600 dark:text-amber-400">{b.totalPrice ? `${b.totalPrice.toLocaleString()} DZD` : "—"}</p>
-                    <p className="text-xs text-gray-500 capitalize">{b.status}</p>
-                  </div>
-                </div>
-              ))}
-              {bookings.length === 0 && (
-                <div className="p-12 text-center text-gray-400">No bookings yet</div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Add Service (Supabase) */}
-        {tab === "services" && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-            <h3 className="font-bold text-gray-900 dark:text-white text-xl mb-2">Add Your Service</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Submit your hotel, restaurant, tourist place or taxi service. It will be reviewed and published within 48 hours.</p>
-
-            {serviceSuccess && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                className="mb-5 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3 text-green-700 dark:text-green-400 text-sm font-semibold">
-                <CheckCircle2 size={18} /> Service submitted successfully! Our team will review it within 48 hours.
-              </motion.div>
-            )}
-
-            {/* Service type tabs */}
-            <div className="flex gap-2 mb-6 flex-wrap">
-              {(["hotel", "restaurant", "place", "taxi"] as ServiceType[]).map((t) => (
-                <button key={t} onClick={() => { setServiceType(t); setServiceForm({}); setUploadedImgUrl(""); setServiceImgPreview(""); setServiceImg(null); }}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border ${serviceType === t ? "bg-amber-500 text-white border-amber-500 shadow-md" : "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-amber-300"}`}>
-                  {t === "hotel" ? "🏨" : t === "restaurant" ? "🍽️" : t === "place" ? "🏛️" : "🚕"} {t.charAt(0).toUpperCase() + t.slice(1)}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={handleServiceSubmit} className="space-y-4">
-              {/* Image upload */}
-              {serviceType !== "taxi" && (
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Photo</label>
-                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
-                    onChange={(e) => { if (e.target.files?.[0]) handleImageSelect(e.target.files[0]); }} />
-                  {serviceImgPreview ? (
-                    <div className="relative w-full h-40 rounded-2xl overflow-hidden border-2 border-amber-300">
-                      <img src={serviceImgPreview} alt="Preview" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-3">
-                        {!uploadedImgUrl && (
-                          <button type="button" onClick={handleImageUpload} disabled={uploadingImg}
-                            className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold disabled:opacity-70">
-                            {uploadingImg ? "Uploading..." : "⬆️ Upload Image"}
-                          </button>
-                        )}
-                        {uploadedImgUrl && (
-                          <span className="flex items-center gap-2 bg-green-500 text-white px-3 py-2 rounded-xl text-sm font-bold"><CheckCircle2 size={14} /> Uploaded!</span>
-                        )}
-                        <button type="button" onClick={() => { setServiceImg(null); setServiceImgPreview(""); setUploadedImgUrl(""); }}
-                          className="p-2 bg-white/20 hover:bg-white/40 text-white rounded-xl">
-                          <X size={16} />
-                        </button>
-                      </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                {[
+                  { label: "Hotels",      value: stats?.totalHotels ?? services?.hotels.length ?? 0,           icon: "🏨" },
+                  { label: "Restaurants", value: stats?.totalRestaurants ?? services?.restaurants.length ?? 0, icon: "🍽️" },
+                  { label: "Places",      value: stats?.totalPlaces ?? services?.places.length ?? 0,           icon: "🏛️" },
+                ].map((s) => (
+                  <div key={s.label} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-4">
+                    <span className="text-3xl">{s.icon}</span>
+                    <div>
+                      <p className="text-2xl font-extrabold text-gray-900 dark:text-white">{s.value}</p>
+                      <p className="text-sm text-gray-500">{s.label} listed</p>
                     </div>
-                  ) : (
-                    <button type="button" onClick={() => fileInputRef.current?.click()}
-                      className="w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl flex flex-col items-center justify-center gap-2 text-gray-400 hover:border-amber-400 hover:text-amber-500 transition-all">
-                      <Upload size={24} />
-                      <span className="text-sm font-semibold">Click to upload a photo</span>
-                      <span className="text-xs">JPG, PNG, WebP • Max 10MB</span>
-                    </button>
-                  )}
-                  {!uploadedImgUrl && (
-                    <div className="mt-2">
-                      <p className="text-xs text-gray-400 mb-1">Or enter image URL directly:</p>
-                      <input value={serviceForm.image_url || ""} onChange={(e) => setServiceForm((f) => ({ ...f, image_url: e.target.value }))}
-                        placeholder="https://example.com/image.jpg"
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Dynamic fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {SERVICE_FIELDS[serviceType].map((f) => (
-                  <div key={f.key} className={f.key === "description" ? "sm:col-span-2" : ""}>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                      {f.label} {f.required && <span className="text-red-500">*</span>}
-                    </label>
-                    {f.key === "description" ? (
-                      <textarea value={serviceForm[f.key] || ""} onChange={(e) => setServiceForm((form) => ({ ...form, [f.key]: e.target.value }))}
-                        placeholder={f.placeholder} rows={3} required={f.required}
-                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none text-sm" />
-                    ) : (
-                      <input type={f.type || "text"} value={serviceForm[f.key] || ""} onChange={(e) => setServiceForm((form) => ({ ...form, [f.key]: e.target.value }))}
-                        placeholder={f.placeholder} required={f.required}
-                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm" />
-                    )}
                   </div>
                 ))}
               </div>
 
-              {serviceError && <p className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{serviceError}</p>}
-              <button type="submit" disabled={submittingService}
-                className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl font-bold transition-all">
-                {submittingService ? "Submitting..." : "Submit for Review →"}
-              </button>
-            </form>
-          </div>
-        )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-5">
+                  <h3 className="font-bold text-amber-800 dark:text-amber-300 mb-2">🎯 Quick Start</h3>
+                  <ul className="space-y-1.5 text-sm text-amber-700 dark:text-amber-400">
+                    <li>• Complete your <button onClick={() => setTab("profile")} className="underline font-semibold">business profile</button></li>
+                    <li>• <button onClick={() => setTab("add")} className="underline font-semibold">Add your first service</button> (hotel, restaurant…)</li>
+                    <li>• Upload photos in the <button onClick={() => setTab("images")} className="underline font-semibold">Images tab</button></li>
+                    <li>• Track incoming bookings in <button onClick={() => setTab("bookings")} className="underline font-semibold">Bookings</button></li>
+                  </ul>
+                </div>
+                <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5">
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-3">📊 Service Breakdown</h3>
+                  {[
+                    { label: "Hotels",       count: services?.hotels.length ?? 0,       active: services?.hotels.filter(h => h.status === "active").length ?? 0 },
+                    { label: "Restaurants",  count: services?.restaurants.length ?? 0,  active: services?.restaurants.filter(r => (r as any).status === "active").length ?? 0 },
+                    { label: "Places",       count: services?.places.length ?? 0,       active: services?.places.filter(p => p.status === "active").length ?? 0 },
+                    { label: "Taxis",        count: services?.taxis.length ?? 0,        active: 0 },
+                  ].map((row) => (
+                    <div key={row.label} className="flex items-center justify-between py-1.5 border-b border-gray-50 dark:border-gray-700 last:border-0">
+                      <span className="text-sm text-gray-600 dark:text-gray-400">{row.label}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-green-600 dark:text-green-400 font-semibold">{row.active} live</span>
+                        <span className="text-xs text-gray-400">{row.count} total</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
 
-        {/* Add Classic Listing */}
-        {tab === "add" && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-            <h3 className="font-bold text-gray-900 dark:text-white text-xl mb-6">Add Classic Listing</h3>
-            {addSuccess && (
-              <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-400 text-sm font-medium">
-                ✅ Listing submitted for review! It will appear once approved by admin.
+          {/* ── MY SERVICES ── */}
+          {tab === "services" && (
+            <motion.div key="services" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">My Services ({totalServiceCount})</h2>
+                <button onClick={() => setTab("add")}
+                  className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all">
+                  <PlusCircle size={15} /> Add New
+                </button>
               </div>
-            )}
-            <form onSubmit={handleAddListing} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Type *</label>
-                  <select value={addForm.type} onChange={(e) => setAddForm((f) => ({ ...f, type: e.target.value }))}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    {["hotel", "restaurant", "attraction", "guide", "car_rental", "taxi", "airbnb"].map((t) => (
-                      <option key={t} value={t}>{t.replace("_", " ")}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">City *</label>
-                  <input value={addForm.city} onChange={(e) => setAddForm((f) => ({ ...f, city: e.target.value }))} placeholder="e.g. Algiers"
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                </div>
-              </div>
+
               {[
-                { key: "nameEn", label: "Name (English) *", placeholder: "El Djazair Grand Hotel" },
-                { key: "nameFr", label: "Name (French)", placeholder: "Hôtel El Djazair" },
-                { key: "nameAr", label: "Name (Arabic)", placeholder: "فندق الجزائر" },
-                { key: "addressEn", label: "Address *", placeholder: "12 Rue Didouche Mourad" },
-                { key: "descEn", label: "Description", placeholder: "A brief description..." },
-                { key: "phone", label: "Phone", placeholder: "+213 21 000 000" },
-                { key: "imageUrl", label: "Image URL", placeholder: "https://..." },
-                { key: "priceFrom", label: "Price From (DZD)", placeholder: "5000" },
-              ].map((f) => (
-                <div key={f.key}>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">{f.label}</label>
-                  {f.key === "descEn" ? (
-                    <textarea value={addForm[f.key as keyof typeof addForm]} onChange={(e) => setAddForm((form) => ({ ...form, [f.key]: e.target.value }))}
-                      placeholder={f.placeholder} rows={3}
-                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none" />
-                  ) : (
-                    <input value={addForm[f.key as keyof typeof addForm]} onChange={(e) => setAddForm((form) => ({ ...form, [f.key]: e.target.value }))}
-                      placeholder={f.placeholder}
-                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                  )}
+                { label: "Hotels",      items: services?.hotels ?? [],       renderTitle: (h: any) => h.hotel_name },
+                { label: "Restaurants", items: services?.restaurants ?? [],  renderTitle: (r: any) => r.name },
+                { label: "Attractions", items: services?.places ?? [],       renderTitle: (p: any) => p.name },
+                { label: "Taxis",       items: services?.taxis ?? [],        renderTitle: (t: any) => t.driver_name },
+              ].filter(g => g.items.length > 0).map((group) => (
+                <div key={group.label} className="mb-4">
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{group.label}</h3>
+                  <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden divide-y divide-gray-50 dark:divide-gray-700">
+                    {group.items.map((item: any) => (
+                      <div key={item.id} className="p-4 flex items-center gap-3">
+                        {item.image_url ? (
+                          <img src={item.image_url} alt="" className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />
+                        ) : (
+                          <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 text-xl">🏪</div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-gray-900 dark:text-white truncate">{group.renderTitle(item)}</p>
+                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <MapPin size={11} /> {item.city}
+                            {item.phone && <><Phone size={11} /> {item.phone}</>}
+                          </div>
+                        </div>
+                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${STATUS_BADGE[item.status ?? "pending"]}`}>
+                          {item.status ?? "pending"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
-              {addError && <p className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{addError}</p>}
-              <button type="submit" disabled={adding} className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl font-bold transition-all">
-                {adding ? "Submitting..." : "Submit for Review"}
-              </button>
-            </form>
-          </div>
-        )}
+
+              {totalServiceCount === 0 && (
+                <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-16 text-center">
+                  <p className="text-4xl mb-3">🏪</p>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">You haven't added any services yet</p>
+                  <button onClick={() => setTab("add")}
+                    className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all">
+                    Add Your First Service
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ── BOOKINGS ── */}
+          {tab === "bookings" && (
+            <motion.div key="bookings" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Incoming Bookings ({bookings.length})</h2>
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+                {bookings.length === 0 ? (
+                  <div className="p-16 text-center text-gray-400">
+                    <p className="text-4xl mb-3">📋</p>
+                    <p>No bookings yet</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-gray-50 dark:divide-gray-700">
+                    {bookings.map((b) => (
+                      <div key={b.id} className="p-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-gray-900 dark:text-white">{b.place_name || b.place_type}</p>
+                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-0.5">
+                              {b.guest_name && <span>👤 {b.guest_name}</span>}
+                              {b.guest_phone && <span><Phone size={10} className="inline" /> {b.guest_phone}</span>}
+                              {b.check_in && <span>📅 {b.check_in} → {b.check_out}</span>}
+                              <span>👥 {b.guests} guest{b.guests > 1 ? "s" : ""}</span>
+                            </div>
+                            {b.notes && <p className="text-xs text-gray-400 mt-1 italic">"{b.notes}"</p>}
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            {b.total_price && <p className="font-bold text-amber-600 dark:text-amber-400">{b.total_price.toLocaleString()} DZD</p>}
+                            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_BADGE[b.status]}`}>{b.status}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── PROFILE ── */}
+          {tab === "profile" && (
+            <motion.div key="profile" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-5">Business Profile</h2>
+
+                {profileSuccess && (
+                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                    className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-2 text-green-700 dark:text-green-400 text-sm font-semibold">
+                    <CheckCircle2 size={16} /> Profile saved successfully!
+                  </motion.div>
+                )}
+
+                {/* Logo */}
+                <div className="flex items-center gap-5 mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
+                  <div className="relative">
+                    {partner?.logo || profileForm.logo ? (
+                      <img src={partner?.logo || profileForm.logo} alt="Logo" className="w-20 h-20 rounded-2xl object-cover border-2 border-amber-200" />
+                    ) : (
+                      <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-2xl">
+                        {user.name[0].toUpperCase()}
+                      </div>
+                    )}
+                    {uploadingLogo && (
+                      <div className="absolute inset-0 rounded-2xl bg-black/40 flex items-center justify-center">
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <input ref={logoInputRef} type="file" accept="image/*" className="hidden"
+                      onChange={(e) => { if (e.target.files?.[0]) handleLogoUpload(e.target.files[0]); }} />
+                    <button onClick={() => logoInputRef.current?.click()}
+                      className="flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl text-sm font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-100 transition-all">
+                      <Upload size={14} /> Change Logo
+                    </button>
+                    <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP • Max 5MB</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Business Name *</label>
+                      <input value={profileForm.business_name || ""} onChange={(e) => setProfileForm((f) => ({ ...f, business_name: e.target.value }))}
+                        required className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Category</label>
+                      <select value={profileForm.category || ""} onChange={(e) => setProfileForm((f) => ({ ...f, category: e.target.value }))}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all">
+                        {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">City</label>
+                      <select value={profileForm.city || ""} onChange={(e) => setProfileForm((f) => ({ ...f, city: e.target.value }))}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all">
+                        <option value="">Select city…</option>
+                        {ALGERIAN_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Phone</label>
+                      <input value={profileForm.phone || ""} onChange={(e) => setProfileForm((f) => ({ ...f, phone: e.target.value }))}
+                        placeholder="+213 55 000 0000"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">WhatsApp</label>
+                      <input value={profileForm.whatsapp || ""} onChange={(e) => setProfileForm((f) => ({ ...f, whatsapp: e.target.value }))}
+                        placeholder="+213 55 000 0000"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Business Email</label>
+                      <input type="email" value={profileForm.email || ""} onChange={(e) => setProfileForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="business@example.com"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Address</label>
+                      <input value={profileForm.address || ""} onChange={(e) => setProfileForm((f) => ({ ...f, address: e.target.value }))}
+                        placeholder="Street address"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all" />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
+                      <textarea value={profileForm.description || ""} onChange={(e) => setProfileForm((f) => ({ ...f, description: e.target.value }))}
+                        rows={3} placeholder="Tell customers about your business…"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all resize-none" />
+                    </div>
+                  </div>
+
+                  {profileError && (
+                    <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-800">
+                      ⚠️ {profileError}
+                    </p>
+                  )}
+
+                  <button type="submit" disabled={savingProfile}
+                    className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                    {savingProfile ? <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving…</> : "Save Profile"}
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── ADD SERVICE ── */}
+          {tab === "add" && (
+            <motion.div key="add" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Add a Service</h2>
+                <p className="text-sm text-gray-500 mb-5">Submit your service for admin review. It goes live within 48 hours.</p>
+
+                {serviceSuccess && (
+                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                    className="mb-5 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3 text-green-700 dark:text-green-400 text-sm font-semibold">
+                    <CheckCircle2 size={18} /> Service submitted! Redirecting to your services…
+                  </motion.div>
+                )}
+
+                {/* Type selector */}
+                <div className="flex gap-2 mb-6 flex-wrap">
+                  {(["hotel", "restaurant", "place", "taxi"] as ServiceType[]).map((t) => (
+                    <button key={t} onClick={() => { setServiceType(t); setServiceForm({}); setUploadedImgUrl(""); setServiceImgPreview(""); setServiceImg(null); }}
+                      className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border-2 ${
+                        serviceType === t ? "bg-amber-500 text-white border-amber-500 shadow-md" : "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-amber-300"
+                      }`}>
+                      {t === "hotel" ? "🏨" : t === "restaurant" ? "🍽️" : t === "place" ? "🏛️" : "🚕"}{" "}
+                      {t.charAt(0).toUpperCase() + t.slice(1)}
+                    </button>
+                  ))}
+                </div>
+
+                <form onSubmit={handleServiceSubmit} className="space-y-4">
+                  {/* Image upload */}
+                  {serviceType !== "taxi" && (
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Photo</label>
+                      <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+                        onChange={(e) => { if (e.target.files?.[0]) { setServiceImg(e.target.files[0]); setServiceImgPreview(URL.createObjectURL(e.target.files[0])); setUploadedImgUrl(""); } }} />
+                      {serviceImgPreview ? (
+                        <div className="relative w-full h-40 rounded-2xl overflow-hidden border-2 border-amber-300">
+                          <img src={serviceImgPreview} alt="Preview" className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-3">
+                            {!uploadedImgUrl && (
+                              <button type="button" onClick={handleImgUpload} disabled={uploadingImg}
+                                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold disabled:opacity-70">
+                                {uploadingImg ? "Uploading…" : "⬆️ Upload Photo"}
+                              </button>
+                            )}
+                            {uploadedImgUrl && <span className="flex items-center gap-2 bg-green-500 text-white px-3 py-2 rounded-xl text-sm font-bold"><CheckCircle2 size={14} /> Uploaded!</span>}
+                            <button type="button" onClick={() => { setServiceImg(null); setServiceImgPreview(""); setUploadedImgUrl(""); }}
+                              className="p-2 bg-white/20 hover:bg-white/40 text-white rounded-xl"><X size={16} /></button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button type="button" onClick={() => fileInputRef.current?.click()}
+                          className="w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl flex flex-col items-center justify-center gap-2 text-gray-400 hover:border-amber-400 hover:text-amber-500 transition-all">
+                          <Upload size={24} /><span className="text-sm font-semibold">Click to upload a photo</span>
+                          <span className="text-xs">JPG, PNG, WebP • Max 10MB</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {SERVICE_FIELDS[serviceType].map((f) => (
+                      <div key={f.key} className={f.key === "description" ? "sm:col-span-2" : ""}>
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                          {f.label} {f.required && <span className="text-red-500">*</span>}
+                        </label>
+                        {f.key === "description" ? (
+                          <textarea value={serviceForm[f.key] || ""} onChange={(e) => setServiceForm((form) => ({ ...form, [f.key]: e.target.value }))}
+                            placeholder={f.placeholder} rows={3} required={f.required}
+                            className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none text-sm" />
+                        ) : (
+                          <input type={f.type || "text"} value={serviceForm[f.key] || ""} onChange={(e) => setServiceForm((form) => ({ ...form, [f.key]: e.target.value }))}
+                            placeholder={f.placeholder} required={f.required}
+                            className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {serviceError && <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-800">⚠️ {serviceError}</p>}
+                  <button type="submit" disabled={submittingService}
+                    className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                    {submittingService ? <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Submitting…</> : "Submit for Review →"}
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── IMAGES ── */}
+          {tab === "images" && (
+            <motion.div key="images" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">Business Images</h2>
+                    <p className="text-sm text-gray-500">Upload photos of your business, products, or services</p>
+                  </div>
+                  <button onClick={() => galleryInputRef.current?.click()} disabled={uploadingGallery}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-70 text-white rounded-xl text-sm font-bold transition-all">
+                    <Upload size={15} /> {uploadingGallery ? "Uploading…" : "Upload Photos"}
+                  </button>
+                  <input ref={galleryInputRef} type="file" accept="image/*" multiple className="hidden"
+                    onChange={(e) => { if (e.target.files?.length) handleGalleryUpload(e.target.files); }} />
+                </div>
+
+                {galleryImages.length === 0 ? (
+                  <button onClick={() => galleryInputRef.current?.click()}
+                    className="w-full h-48 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl flex flex-col items-center justify-center gap-3 text-gray-400 hover:border-amber-400 hover:text-amber-500 transition-all">
+                    <ImageIcon size={32} /><p className="font-semibold">Click to upload photos</p><p className="text-sm">JPG, PNG, WebP • Multiple files supported</p>
+                  </button>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {galleryImages.map((url, i) => (
+                      <div key={i} className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+                        <img src={url} alt="" className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <button onClick={() => removeGalleryImage(url)}
+                            className="p-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-all">
+                            <X size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <button onClick={() => galleryInputRef.current?.click()}
+                      className="aspect-square border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-amber-400 hover:text-amber-500 transition-all">
+                      <Upload size={24} /><span className="text-xs mt-1">Add more</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── EARNINGS ── */}
+          {tab === "earnings" && (
+            <motion.div key="earnings" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                {[
+                  { label: "Total Earnings",   value: `${(stats?.earnings ?? 0).toLocaleString()} DZD`,   icon: <DollarSign size={20} />, color: "from-emerald-400 to-teal-500" },
+                  { label: "Confirmed Bookings", value: stats?.confirmedBookings ?? 0,                      icon: <CheckCircle2 size={20} />, color: "from-blue-400 to-indigo-500" },
+                  { label: "Pending Revenue",  value: `${bookings.filter(b => b.status === "pending").reduce((s, b) => s + (b.total_price ?? 0), 0).toLocaleString()} DZD`, icon: <Clock size={20} />, color: "from-amber-400 to-orange-500" },
+                ].map((card) => (
+                  <div key={card.label} className={`bg-gradient-to-br ${card.color} rounded-2xl p-5 text-white`}>
+                    <div className="mb-3 opacity-80">{card.icon}</div>
+                    <p className="text-2xl font-extrabold">{card.value}</p>
+                    <p className="text-white/75 text-sm mt-0.5">{card.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <TrendingUp size={18} className="text-amber-500" /> Booking Revenue
+                </h3>
+                {bookings.filter(b => b.total_price && b.total_price > 0).length === 0 ? (
+                  <div className="py-12 text-center text-gray-400">
+                    <p className="text-4xl mb-3">💰</p>
+                    <p>No revenue data yet</p>
+                    <p className="text-sm mt-1">Revenue appears once customers book your services</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {bookings.filter(b => b.total_price && b.total_price > 0).map((b) => (
+                      <div key={b.id} className="flex items-center justify-between py-2.5 border-b border-gray-50 dark:border-gray-700 last:border-0">
+                        <div>
+                          <p className="font-semibold text-gray-900 dark:text-white text-sm">{b.place_name || b.place_type}</p>
+                          <p className="text-xs text-gray-500">{b.guest_name} • {b.check_in || "No date"}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-emerald-600 dark:text-emerald-400">{(b.total_price ?? 0).toLocaleString()} DZD</p>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_BADGE[b.status]}`}>{b.status}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

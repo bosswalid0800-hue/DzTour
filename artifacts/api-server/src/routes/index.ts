@@ -12,6 +12,7 @@ import supabaseMigrateRouter from "./supabase-migrate.js";
 import supabaseStorageRouter from "./supabase-storage.js";
 import supabasePartnersRouter from "./supabase-partners.js";
 import supabasePartnerImagesRouter from "./supabase-partner-images.js";
+import supabaseAdminExtraRouter from "./supabase-admin-extra.js";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(supabaseMigrateRouter);
 router.use(supabaseStorageRouter);
 router.use(supabasePartnersRouter);
 router.use(supabasePartnerImagesRouter);
+router.use(supabaseAdminExtraRouter);
 
 export default router;
